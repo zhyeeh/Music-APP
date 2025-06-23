@@ -78,7 +78,7 @@ public class HomeActivity extends AppCompatActivity {
                     isLastPage = musicHomeViewModel.isLastPage(musicHomePageResponse);
                     // 处理数据
                     processResponseData(musicHomePageResponse);
-                    // 设置三个 Banner 的数据
+                    // 设置四个 Banner 的数据
                     setupTopBanner();
                     setupHorizontalCardBanner();
                     setupOneColumnBanner();
@@ -115,6 +115,7 @@ public class HomeActivity extends AppCompatActivity {
             bannerMusicList.clear();
             cardMusicList.clear();
             oneColumnMusicList.clear();
+            twoColumnsMusicList.clear();
         }
 
         if (response.getData() != null && response.getData().getRecords() != null) {
