@@ -1,3 +1,4 @@
+// main/java/com/example/myapplication/adapter/TwoColumnAdapter.java
 package com.example.myapplication.adapter;
 
 import android.app.AlertDialog;
@@ -15,24 +16,25 @@ import java.util.List;
 
 public class TwoColumnAdapter extends RecyclerView.Adapter<TwoColumnAdapter.CardHolder> {
 
-    private List<MusicInfo> data;
     private Context context;
+    private List<MusicInfo> oneColumnMusicList;
 
-    public TwoColumnAdapter(List<MusicInfo> data, Context context) {
-        this.data = data;
+    public TwoColumnAdapter(Context context, List<MusicInfo> oneColumnMusicList) {
         this.context = context;
+        this.oneColumnMusicList = oneColumnMusicList;
     }
 
     @Override
     public CardHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.banner_card_item, parent, false);
+                .inflate(R.layout.two_column_recycler_item, parent, false);
         return new CardHolder(view);
     }
 
     @Override
     public void onBindViewHolder(CardHolder holder, int position) {
-        MusicInfo musicInfo = data.get(position);
+        MusicInfo musicInfo = oneColumnMusicList.get(position);
+
         // 加载图片
         Glide.with(holder.itemView)
                 .load(musicInfo.getCoverUrl())
@@ -81,7 +83,7 @@ public class TwoColumnAdapter extends RecyclerView.Adapter<TwoColumnAdapter.Card
 
     @Override
     public int getItemCount() {
-        return data.size();
+        return oneColumnMusicList.size();
     }
 
     class CardHolder extends RecyclerView.ViewHolder {
@@ -92,10 +94,10 @@ public class TwoColumnAdapter extends RecyclerView.Adapter<TwoColumnAdapter.Card
 
         public CardHolder(View view) {
             super(view);
-            imageView = view.findViewById(R.id.card_image);
-            titleView = view.findViewById(R.id.card_title);
-            authorView = view.findViewById(R.id.card_author);
-            addMusicIcon = view.findViewById(R.id.add_music_icon);
+            imageView = view.findViewById(R.id.new_card_image);
+            titleView = view.findViewById(R.id.new_card_title);
+            authorView = view.findViewById(R.id.new_card_author);
+            addMusicIcon = view.findViewById(R.id.new_add_music_icon);
         }
     }
 }

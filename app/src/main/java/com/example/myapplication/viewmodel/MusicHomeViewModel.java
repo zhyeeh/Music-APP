@@ -3,9 +3,13 @@ package com.example.myapplication.viewmodel;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import com.example.myapplication.models.HomePageInfo;
 import com.example.myapplication.models.MusicHomePageResponse;
+import com.example.myapplication.models.MusicInfo;
 import com.example.myapplication.repository.MusicHomeRepository;
 import android.app.Application;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * MusicHomeViewModel 类用于管理音乐主页的数据获取和状态，继承自 AndroidViewModel 以持有 Application 上下文。
@@ -16,6 +20,13 @@ public class MusicHomeViewModel extends AndroidViewModel {
     private MutableLiveData<MusicHomePageResponse> musicHomePageResponseLiveData;
     // 当前请求的页码，初始值为 1
     private int currentPage = 1;
+    // 存储不同类型的音乐列表
+    private List<MusicInfo> bannerMusicList = new ArrayList<>();
+    private List<MusicInfo> cardMusicList = new ArrayList<>();
+    private List<MusicInfo> oneColumnMusicList = new ArrayList<>();
+    private List<MusicInfo> twoColumnsMusicList = new ArrayList<>();
+    // 标记是否为最后一页
+    private MutableLiveData<Boolean> isLastPageLiveData = new MutableLiveData<>(false);
 
     /**
      * 构造函数，接收 Application 实例。
@@ -59,6 +70,11 @@ public class MusicHomeViewModel extends AndroidViewModel {
              */
             @Override
             public void onSuccess(MusicHomePageResponse response) {
+                // 处理响应数据
+                processResponseData(response);
+                // 判断是否为最后一页
+                boolean isLast = isLastPage(response);
+                isLastPageLiveData.setValue(isLast);
                 // 将成功获取到的响应数据设置到 LiveData 中
                 musicHomePageResponseLiveData.setValue(response);
             }
@@ -101,5 +117,81 @@ public class MusicHomeViewModel extends AndroidViewModel {
         }
         // 响应或分页数据为空时，默认不是最后一页
         return false;
+    }
+
+    /**
+     * 处理音乐主页响应数据
+     *
+     * @param response 音乐主页响应数据
+     */
+    private void processResponseData(MusicHomePageResponse response) {
+        if (response.getData().getCurrent() == 1) {
+            // 下拉刷新时，清空 Banner、横滑大卡和每日推荐的数据
+            bannerMusicList.clear();
+            cardMusicList.clear();
+            oneColumnMusicList.clear();
+            twoColumnsMusicList.clear();
+        }
+
+        if (response.getData() != null && response.getData().getRecords() != null) {
+            for (HomePageInfo info : response.getData().getRecords()) {
+                if (info.getMusicInfoList() != null) {
+                    if (info.getStyle() == 1) { // Banner 模块
+                        bannerMusicList.addAll(info.getMusicInfoList());
+                    } else if (info.getStyle() == 2) { // 横滑大卡模块（推荐好歌）
+                        cardMusicList.addAll(info.getMusicInfoList());
+                    } else if (info.getStyle() == 3) { // 每日推荐模块
+                        oneColumnMusicList.addAll(info.getMusicInfoList());
+                    } else if (info.getStyle() == 4) { // 一行两列模块（热门金曲）
+                        twoColumnsMusicList.addAll(info.getMusicInfoList());
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * 获取 Banner 音乐列表
+     *
+     * @return Banner 音乐列表
+     */
+    public List<MusicInfo> getBannerMusicList() {
+        return bannerMusicList;
+    }
+
+    /**
+     * 获取横滑大卡音乐列表
+     *
+     * @return 横滑大卡音乐列表
+     */
+    public List<MusicInfo> getCardMusicList() {
+        return cardMusicList;
+    }
+
+    /**
+     * 获取每日推荐音乐列表
+     *
+     * @return 每日推荐音乐列表
+     */
+    public List<MusicInfo> getOneColumnMusicList() {
+        return oneColumnMusicList;
+    }
+
+    /**
+     * 获取一行两列音乐列表
+     *
+     * @return 一行两列音乐列表
+     */
+    public List<MusicInfo> getTwoColumnsMusicList() {
+        return twoColumnsMusicList;
+    }
+
+    /**
+     * 获取是否为最后一页的 LiveData
+     *
+     * @return 是否为最后一页的 LiveData
+     */
+    public LiveData<Boolean> getIsLastPageLiveData() {
+        return isLastPageLiveData;
     }
 }
