@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="5dp"
+
+    android:background="#FFFFFF">
+
+    <!-- 标题 -->
+    <TextView
+        android:id="@+id/tv_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="声明与条款"
+        android:textSize="21sp"
+        android:textStyle="bold"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="12dp"/>
+
+    <!-- 内容（包含可点击协议） -->
+
+    <!-- 不同意按钮 -->
+    <TextView
+        android:id="@+id/tv_content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="24dp"
+        android:gravity="center"
+        android:lineSpacingExtra="4dp"
+        android:text="欢迎使用音乐社区，我们将严格遵守相关法律和隐私政策保护您的个人隐私...\n请您阅读并同意"
+        android:textSize="14sp" />
+
+    <Button
+        android:id="@+id/btn_disagree"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="不同意"
+        android:backgroundTint="#F5F5F5"
+        android:textColor="#000000"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="8dp"/>
+
+    <!-- 同意并使用按钮 -->
+    <Button
+        android:id="@+id/btn_agree"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="同意并使用"
+        android:backgroundTint="#007AFF"
+        android:textColor="#FFFFFF"
+        android:layout_gravity="center_horizontal"/>
+
+</LinearLayout>
