@@ -51,13 +51,6 @@ public class HomeActivity extends AppCompatActivity {
         setContentView(R.layout.activity_home);
         // 初始化 SwipeRefreshLayout
         swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout);
-        swipeRefreshLayout.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
-            @Override
-            public void onRefresh() {
-                // 发起新的请求，current 设置为 1
-                musicHomeViewModel.fetchMusicHomePage(1, 5);
-            }
-        });
         // 初始化三个 Banner
         topBanner = findViewById(R.id.banner);
         horizontalCardBanner = findViewById(R.id.horizontal_card_banner);
