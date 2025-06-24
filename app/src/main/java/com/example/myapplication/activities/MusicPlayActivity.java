@@ -119,10 +119,10 @@ public class MusicPlayActivity extends AppCompatActivity {
                     btnLoopMode.setImageResource(R.drawable.ic_constant);  // 顺序播放图标
                     break;
                 case MusicPlayViewModel.REPEAT_ALL:
-                    btnLoopMode.setImageResource(R.drawable.ic_single);     // 全部循环图标
+                    btnLoopMode.setImageResource(R.drawable.ic_random);     // 全部循环图标
                     break;
                 case MusicPlayViewModel.REPEAT_ONE:
-                    btnLoopMode.setImageResource(R.drawable.ic_random);     // 单曲循环图标
+                    btnLoopMode.setImageResource(R.drawable.ic_single);     // 单曲循环图标
                     break;
             }
         });

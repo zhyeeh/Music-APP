@@ -293,6 +293,14 @@ public class MusicPlayViewModel extends ViewModel {
         return loopModeLiveData;
     }
 
+    /**
+     * 获取当前播放的时间（毫秒）
+     * @return 当前播放时间（毫秒）
+     */
+    public long getCurrentTime() {
+        return musicPlayer.getCurrentPosition();
+    }
+
     /* ====================== 资源释放 ====================== */
 
     @Override
