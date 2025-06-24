@@ -31,7 +31,8 @@ public class MusicHomeViewModel extends AndroidViewModel {
     private List<MusicInfo> cardMusicList = new ArrayList<>();
     private List<MusicInfo> oneColumnMusicList = new ArrayList<>();
     private List<MusicInfo> twoColumnsMusicList = new ArrayList<>();
-    private MutableLiveData<List<MusicInfo>> playListLiveData = new MutableLiveData<>(new ArrayList<>());
+    // 播放列表LiveData（直接关联单例）
+    private final MutableLiveData<List<MusicInfo>> playListLiveData;
     // 标记是否为最后一页
     private MutableLiveData<Boolean> isLastPageLiveData = new MutableLiveData<>(false);
     // 当前播放音乐的索引
@@ -48,6 +49,8 @@ public class MusicHomeViewModel extends AndroidViewModel {
         super(application);
         // 初始化 MutableLiveData 对象
         musicHomePageResponseLiveData = new MutableLiveData<>();
+        // 直接关联PlayList单例的音乐列表
+        playListLiveData = new MutableLiveData<>(PlayList.getInstance().getMusicList());
     }
 
     /**
@@ -94,7 +97,6 @@ public class MusicHomeViewModel extends AndroidViewModel {
     public LiveData<Boolean> getIsLastPageLiveData() {
         return isLastPageLiveData;
     }
-
 
     // 获取播放列表的 LiveData
     public LiveData<List<MusicInfo>> getPlayListLiveData() {
@@ -219,36 +221,18 @@ public class MusicHomeViewModel extends AndroidViewModel {
         }
     }
 
-
-    // 向播放列表中添加音乐
-    public void addMusicToPlayList(MusicInfo musicInfo) {
-        List<MusicInfo> currentList = playListLiveData.getValue();
-        if (currentList == null) {
-            currentList = new ArrayList<>();
-        }
-        currentList.add(musicInfo);
-        playListLiveData.setValue(currentList);
+    // 向播放列表的尾部添加音乐
+    public void addMusicToEndOfPlayList(MusicInfo musicInfo) {
+        PlayList.getInstance().addMusicToEnd(musicInfo);
+        playListLiveData.setValue(PlayList.getInstance().getMusicList());
     }
 
-    // 向播放列表的指定位置插入音乐
-    public void insertMusicToPlayList(MusicInfo musicInfo, int insertIndex) {
-        List<MusicInfo> currentList = playListLiveData.getValue();
-        Log.d(TAG, "准备插入音乐，当前播放列表大小: " + (currentList != null ? currentList.size() : 0));
-        Log.d(TAG, "插入位置: " + insertIndex);
-        if (currentList == null) {
-            currentList = new ArrayList<>();
-        }
-
-        if (insertIndex >= 0 && insertIndex <= currentList.size()) {
-            // 创建一个新的列表
-            List<MusicInfo> newPlayList = new ArrayList<>(currentList);
-            newPlayList.add(insertIndex, musicInfo);
-
-            playListLiveData.setValue(newPlayList);
-            //printPlayList();
-        }
+    // 向播放列表的当前位置插入音乐
+    public void insertMusicAtCurrentPosition(MusicInfo musicInfo) {
+        Log.d(TAG, "准备插入音乐，当前播放列表大小: " + PlayList.getInstance().size());
+        PlayList.getInstance().insertMusicAtCurrentPosition(musicInfo);
+        playListLiveData.setValue(PlayList.getInstance().getMusicList());
     }
-
 
     // 获取当前播放音乐的索引
     public LiveData<Integer> getCurrentMusic() {

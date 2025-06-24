@@ -102,16 +102,16 @@ public class HomeActivity extends AppCompatActivity {
 
 
         /************************************
-        *
-        * 测试音乐播放器的代码
-        *
-        * ***********************************/
+         *
+         * 测试音乐播放器的代码
+         *
+         * ***********************************/
 
 
 
-        // 启动音乐播放活动
-        Intent intent = new Intent(this, MusicPlayActivity.class);
-        startActivity(intent);
+//        // 启动音乐播放活动
+//        Intent intent = new Intent(this, MusicPlayActivity.class);
+//        startActivity(intent);
         /*************************************/
 
 

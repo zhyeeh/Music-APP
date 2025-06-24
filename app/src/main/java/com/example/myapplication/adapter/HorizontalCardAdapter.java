@@ -21,6 +21,7 @@ import com.example.myapplication.models.MusicInfo;
 import com.example.myapplication.viewmodel.MusicHomeViewModel;
 import com.youth.banner.adapter.BannerAdapter;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class HorizontalCardAdapter extends BannerAdapter<MusicInfo, HorizontalCardAdapter.CardHolder> {
@@ -54,35 +55,22 @@ public class HorizontalCardAdapter extends BannerAdapter<MusicInfo, HorizontalCa
         holder.titleView.setText(data.getMusicName());
         holder.authorView.setText(data.getAuthor());
 
-        // 为图标添加点击事件，跳转到播放界面并播放该音乐，同时添加到播放列表
         holder.imageView.setOnClickListener(v -> {
-            Log.d(TAG, "点击了图片，准备添加音乐到播放列表");
-            // 获取播放列表和当前播放索引
+            Log.d(TAG, "点击图片，添加音乐到播放列表并跳转播放界面");
+
+            // 获取当前播放列表和索引
             List<MusicInfo> playList = musicHomeViewModel.getPlayListLiveData().getValue();
-            Integer currentIndex = musicHomeViewModel.getCurrentMusic().getValue();
-            Log.d(TAG, "当前播放列表是否为空: " + (playList == null));
-            Log.d(TAG, "当前播放索引是否为空: " + (currentIndex == null));
-            if (playList != null && currentIndex != null && currentIndex != 0) {
-                // 计算插入位置，在当前播放位置的后面
-                int insertIndex = currentIndex + 1;
-                Log.d(TAG, "播放列表不为空且当前索引不为空，插入位置: " + insertIndex);
-                // 调用 ViewModel 的插入方法
-                musicHomeViewModel.insertMusicToPlayList(data, insertIndex);
-                // 设置当前播放音乐的索引为新插入音乐的位置
-                musicHomeViewModel.setCurrentMusic(insertIndex);
-            } else {
-                // 如果播放列表为空或者当前索引为0，直接添加到列表末尾
-                musicHomeViewModel.addMusicToPlayList(data);
-                musicHomeViewModel.setCurrentMusic(playList != null ? playList.size() : 0);
-            }
+
+            // 插入音乐到当前位置
+            musicHomeViewModel.insertMusicAtCurrentPosition(data);
 
 
+            // 跳转播放界面
             Intent intent = new Intent(context, MusicPlayActivity.class);
+            if (playList != null) {
+                intent.putParcelableArrayListExtra("playList", new ArrayList<>(playList));
+            }
             context.startActivity(intent);
-
-
-            // 显示音乐名称对话框
-            //showMusicNameDialog(data.getMusicName());
         });
 
         // 为增加图标添加点击事件，显示增加至候选的弹窗
@@ -105,7 +93,7 @@ public class HorizontalCardAdapter extends BannerAdapter<MusicInfo, HorizontalCa
                 .setMessage("是否将 " + musicInfo.getMusicName() + " 增加至候选？")
                 .setPositiveButton("是", (dialog, which) -> {
                     if (musicHomeViewModel != null) {
-                        musicHomeViewModel.addMusicToPlayList(musicInfo);
+                        musicHomeViewModel.addMusicToEndOfPlayList(musicInfo);
                     }
                     dialog.dismiss();
                 })

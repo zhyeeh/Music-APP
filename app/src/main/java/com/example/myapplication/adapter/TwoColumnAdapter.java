@@ -1,7 +1,11 @@
 package com.example.myapplication.adapter;
 
+import static android.content.ContentValues.TAG;
+
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,8 +14,11 @@ import android.widget.TextView;
 import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.example.myapplication.R;
+import com.example.myapplication.activities.MusicPlayActivity;
 import com.example.myapplication.models.MusicInfo;
 import com.example.myapplication.viewmodel.MusicHomeViewModel;
+
+import java.util.ArrayList;
 import java.util.List;
 
 public class TwoColumnAdapter extends RecyclerView.Adapter<TwoColumnAdapter.CardHolder> {
@@ -49,9 +56,22 @@ public class TwoColumnAdapter extends RecyclerView.Adapter<TwoColumnAdapter.Card
 
 
 
-        // 为图标添加点击事件，显示音乐名称
         holder.imageView.setOnClickListener(v -> {
-            showMusicNameDialog(musicInfo.getMusicName());
+            Log.d(TAG, "点击图片，添加音乐到播放列表并跳转播放界面");
+
+            // 获取当前播放列表和索引
+            List<MusicInfo> playList = musicHomeViewModel.getPlayListLiveData().getValue();
+
+            // 插入音乐到当前位置
+            musicHomeViewModel.insertMusicAtCurrentPosition(musicInfo);
+
+
+            // 跳转播放界面
+            Intent intent = new Intent(context, MusicPlayActivity.class);
+            if (playList != null) {
+                intent.putParcelableArrayListExtra("playList", new ArrayList<>(playList));
+            }
+            context.startActivity(intent);
         });
 
         // 为增加图标添加点击事件，显示增加至候选的弹窗
@@ -74,7 +94,7 @@ public class TwoColumnAdapter extends RecyclerView.Adapter<TwoColumnAdapter.Card
                 .setMessage("是否将 " + musicInfo.getMusicName() + " 增加至候选？")
                 .setPositiveButton("是", (dialog, which) -> {
                     if (musicHomeViewModel != null) {
-                        musicHomeViewModel.addMusicToPlayList(musicInfo);
+                        musicHomeViewModel.addMusicToEndOfPlayList(musicInfo);
                     }
                     dialog.dismiss();
                 })

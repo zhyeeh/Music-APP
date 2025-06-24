@@ -1,8 +1,5 @@
 package com.example.myapplication.fragment;
 
-import androidx.lifecycle.Observer;
-import androidx.lifecycle.ViewModelProvider;
-import androidx.fragment.app.Fragment;
 import android.animation.ObjectAnimator;
 import android.os.Bundle;
 import android.util.Log;
@@ -11,94 +8,144 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.LinearInterpolator;
 import android.widget.ImageView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
+
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
 import com.example.myapplication.R;
 import com.example.myapplication.models.MusicInfo;
-import com.example.myapplication.player.MusicPlayer;
-import com.example.myapplication.viewmodel.MusicHomeViewModel;
-import java.util.List;
+import com.example.myapplication.viewmodel.MusicPlayViewModel;
 
+/**
+ * 音乐封面展示Fragment，负责显示音乐封面和旋转动画
+ */
 public class ImageFragment extends Fragment {
     private static final String TAG = "ImageFragment";
+
     private ImageView ivCover;
-    private MusicHomeViewModel musicHomeViewModel;
-    private MusicPlayer musicPlayer;
-    private ObjectAnimator animator;
+    private MusicPlayViewModel viewModel;
+    private ObjectAnimator coverAnimator;
+    private float pausedRotation = 0f; // 保存暂停时的旋转角度
+    private boolean isAnimationPaused = false; // 保存动画暂停状态
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_image, container, false);
-        ivCover = view.findViewById(R.id.iv_cover);
-        musicHomeViewModel = new ViewModelProvider(requireActivity()).get(MusicHomeViewModel.class);
-        musicPlayer = MusicPlayer.getInstance(requireContext());
-        return view;
+        return inflater.inflate(R.layout.fragment_image, container, false);
     }
 
     @Override
-    public void onViewCreated(View view, Bundle savedInstanceState) {
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // 创建旋转动画
-        animator = ObjectAnimator.ofFloat(ivCover, "rotation", 0f, 360f);
-        animator.setDuration(10000); // 旋转一周的时间
-        animator.setInterpolator(new LinearInterpolator());
-        animator.setRepeatCount(ObjectAnimator.INFINITE); // 无限循环
+        // 初始化视图
+        ivCover = view.findViewById(R.id.iv_cover);
 
-        // 观察 currentMusic 的变化
-        musicHomeViewModel.getCurrentMusic().observe(getViewLifecycleOwner(), new Observer<Integer>() {
-            @Override
-            public void onChanged(Integer index) {
-                musicHomeViewModel.getPlayListLiveData().observe(getViewLifecycleOwner(), new Observer<List<MusicInfo>>() {
-                    @Override
-                    public void onChanged(List<MusicInfo> musicInfoList) {
-                        if (!musicInfoList.isEmpty() && index != null) {
-                            // 根据 currentMusic 的索引获取对应的音乐信息
-                            MusicInfo musicInfo = musicInfoList.get(index);
-                            // 使用 Glide 加载音乐封面图片并裁剪成圆形
-                            Glide.with(requireContext())
-                                    .load(musicInfo.getCoverUrl())
-                                    .apply(RequestOptions.circleCropTransform())
-                                    .into(ivCover);
-                            // 打印当前播放的音乐日志
-                            Log.d(TAG, "当前播放的音乐：" + musicInfo.getMusicName() + " - " + musicInfo.getAuthor());
-                        } else {
-                            // 播放列表为空时给出日志提示
-                            Log.d(TAG, "播放列表为空，没有音乐可播放。");
-                        }
-                    }
-                });
-            }
-        });
+        // 获取共享ViewModel
+        viewModel = new ViewModelProvider(requireActivity()).get(MusicPlayViewModel.class);
 
-        // 监听音乐播放状态
-        musicPlayer.getMediaPlayer().setOnPreparedListener(mp -> {
-            if (musicPlayer.isPlaying()) {
-                animator.start();
-            }
-        });
-        musicPlayer.getMediaPlayer().setOnCompletionListener(mp -> {
-            animator.pause();
-        });
+        // 初始化动画
+        initCoverAnimation();
 
-        // 监听 MusicPlayer 的暂停操作
-        musicHomeViewModel.getIsMusicPaused().observe(getViewLifecycleOwner(), isPaused -> {
-            if (isPaused != null) {
-                if (isPaused) {
-                    animator.pause();
-                } else {
-                    animator.resume();
-                }
+        // 设置观察者
+        setupObservers();
+
+        // 初始加载当前音乐封面
+        loadCurrentMusicCover();
+    }
+
+    /**
+     * 初始化封面旋转动画
+     */
+    private void initCoverAnimation() {
+        coverAnimator = ObjectAnimator.ofFloat(ivCover, "rotation", 0f, 360f);
+        coverAnimator.setDuration(10000);        // 10秒旋转一周
+        coverAnimator.setInterpolator(new LinearInterpolator());
+        coverAnimator.setRepeatCount(ObjectAnimator.INFINITE);
+        coverAnimator.setRepeatMode(ObjectAnimator.RESTART);
+    }
+
+    /**
+     * 设置数据观察者
+     */
+    private void setupObservers() {
+        // 观察当前音乐变化，更新封面
+        viewModel.getCurrentMusicIndexLiveData().observe(getViewLifecycleOwner(),
+                this::loadMusicCoverByIndex);
+
+        // 观察播放状态变化，控制动画
+        viewModel.getIsPlayingLiveData().observe(getViewLifecycleOwner(),
+                this::controlCoverAnimation);
+    }
+
+    /**
+     * 根据索引加载音乐封面
+     */
+    private void loadMusicCoverByIndex(Integer index) {
+        if (index == null) return;
+
+        MusicInfo currentMusic = viewModel.getCurrentMusic();
+        if (currentMusic != null) {
+            loadMusicCover(currentMusic);
+        }
+    }
+
+    /**
+     * 加载指定音乐的封面
+     */
+    private void loadMusicCover(MusicInfo musicInfo) {
+        Log.d(TAG, "加载封面图片，URL: " + musicInfo.getCoverUrl());
+        Log.d(TAG, "音乐信息 - 名称: " + musicInfo.getMusicName() +
+                ", 作者: " + musicInfo.getAuthor());
+
+        Glide.with(requireContext())
+                .load(musicInfo.getCoverUrl())
+                .apply(RequestOptions.circleCropTransform())
+                .into(ivCover);
+    }
+
+    /**
+     * 控制封面动画状态
+     */
+    private void controlCoverAnimation(Boolean isPlaying) {
+        if (isPlaying == null) return;
+
+        if (isPlaying) {
+            if (coverAnimator.isPaused()) {
+                // Resume from where it was paused
+                coverAnimator.resume();
+            } else if (!coverAnimator.isRunning()) {
+                // Start fresh animation if not running
+                coverAnimator.start();
             }
-        });
+        } else {
+            if (coverAnimator.isRunning()) {
+                coverAnimator.pause();
+            }
+        }
+    }
+
+    /**
+     * 加载当前播放音乐的封面（初始调用）
+     */
+    private void loadCurrentMusicCover() {
+        MusicInfo currentMusic = viewModel.getCurrentMusic();
+        if (currentMusic != null) {
+            loadMusicCover(currentMusic);
+        }
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        if (animator != null) {
-            animator.cancel();
+        if (coverAnimator != null) {
+            coverAnimator.cancel();
+            coverAnimator = null;
         }
+        ivCover = null;
     }
 }

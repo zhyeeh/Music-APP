@@ -4,6 +4,7 @@ import android.content.Context;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.os.Handler;
+import android.util.Log;
 import android.widget.Toast;
 
 import java.io.IOException;
@@ -17,6 +18,16 @@ public class MusicPlayer {
     private int currentPosition = 0;  // 当前播放进度
     private Handler progressHandler = new Handler();
     private AudioManager audioManager;  // 用于获取和控制音量
+    // 新增接口，用于回调音乐准备完成事件
+    public interface OnMusicPreparedListener {
+        void onPrepared(int duration);
+    }
+
+    private OnMusicPreparedListener onMusicPreparedListener;
+
+    public void setOnMusicPreparedListener(OnMusicPreparedListener listener) {
+        this.onMusicPreparedListener = listener;
+    }
 
     private MusicPlayer(Context context) {
         this.context = context.getApplicationContext();
@@ -56,6 +67,11 @@ public class MusicPlayer {
                 isPlaying = true;
                 currentPosition = 0;
                 startProgressUpdater();
+
+                // 触发音乐准备完成回调，并传递音乐时长
+                if (onMusicPreparedListener != null) {
+                    onMusicPreparedListener.onPrepared(mp.getDuration());
+                }
             });
             mediaPlayer.prepareAsync(); // 异步准备
         } catch (IOException e) {
@@ -107,7 +123,12 @@ public class MusicPlayer {
         return mediaPlayer.getCurrentPosition();
     }
 
-
+    public int getDuration() {
+        if (mediaPlayer != null) {
+            return mediaPlayer.getDuration();
+        }
+        return 0;
+    }
 
 
     // 启动进度更新
@@ -141,5 +162,27 @@ public class MusicPlayer {
     // 添加 getMediaPlayer 方法
     public MediaPlayer getMediaPlayer() {
         return mediaPlayer;
+    }
+    /**
+     * 释放 MediaPlayer 资源
+     */
+    public void release() {
+        try {
+            if (mediaPlayer != null) {
+                if (mediaPlayer.isPlaying()) {
+                    mediaPlayer.stop();
+                }
+                mediaPlayer.reset();
+                mediaPlayer.release();
+                mediaPlayer = null;
+            }
+            progressHandler.removeCallbacksAndMessages(null);
+            isPlaying = false;
+            currentPosition = 0;
+        } catch (Exception e) {
+            Log.e("MusicPlayer", "释放资源失败", e);
+        } finally {
+            instance = null;
+        }
     }
 }
