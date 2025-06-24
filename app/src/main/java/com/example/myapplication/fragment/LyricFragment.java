@@ -41,8 +41,8 @@ public class LyricFragment extends Fragment {
                     String lyricUrl = musicInfo.getLyricUrl();
                     // 读取歌词文件
 
-                    String lyric = LyricReader.readLyricFromUrl(lyricUrl);
-                    tvLyric.setText(lyric);
+
+
                 }
             });
         });
