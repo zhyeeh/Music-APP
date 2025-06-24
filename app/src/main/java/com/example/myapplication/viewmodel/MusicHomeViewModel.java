@@ -3,11 +3,16 @@ package com.example.myapplication.viewmodel;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+
 import com.example.myapplication.models.HomePageInfo;
 import com.example.myapplication.models.MusicHomePageResponse;
 import com.example.myapplication.models.MusicInfo;
+import com.example.myapplication.models.PlayList;
 import com.example.myapplication.repository.MusicHomeRepository;
+
 import android.app.Application;
+import android.util.Log;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,17 +21,22 @@ import java.util.List;
  * 该类使用 LiveData 来存储和更新音乐主页的响应数据，支持分页数据的获取，并能判断是否为最后一页。
  */
 public class MusicHomeViewModel extends AndroidViewModel {
+    private static final String TAG = "MusicHomeViewModel";
     // 用于存储音乐主页响应数据的 MutableLiveData 对象，可被观察以更新 UI
     private MutableLiveData<MusicHomePageResponse> musicHomePageResponseLiveData;
-    // 当前请求的页码，初始值为 1
-    private int currentPage = 1;
+    // 当前请求的页码，初始值为 0
+    private int currentPage = 0;
     // 存储不同类型的音乐列表
     private List<MusicInfo> bannerMusicList = new ArrayList<>();
     private List<MusicInfo> cardMusicList = new ArrayList<>();
     private List<MusicInfo> oneColumnMusicList = new ArrayList<>();
     private List<MusicInfo> twoColumnsMusicList = new ArrayList<>();
+    private MutableLiveData<List<MusicInfo>> playListLiveData = new MutableLiveData<>(new ArrayList<>());
     // 标记是否为最后一页
     private MutableLiveData<Boolean> isLastPageLiveData = new MutableLiveData<>(false);
+    // 当前播放音乐的索引
+    private MutableLiveData<Integer> currentMusic = new MutableLiveData<>(0);
+    private MutableLiveData<Boolean> isMusicPaused = new MutableLiveData<>(false);
 
     /**
      * 构造函数，接收 Application 实例。
@@ -41,6 +51,57 @@ public class MusicHomeViewModel extends AndroidViewModel {
     }
 
     /**
+     * 获取 Banner 音乐列表
+     *
+     * @return Banner 音乐列表
+     */
+    public List<MusicInfo> getBannerMusicList() {
+        return bannerMusicList;
+    }
+
+    /**
+     * 获取横滑大卡音乐列表
+     *
+     * @return 横滑大卡音乐列表
+     */
+    public List<MusicInfo> getCardMusicList() {
+        return cardMusicList;
+    }
+
+    /**
+     * 获取每日推荐音乐列表
+     *
+     * @return 每日推荐音乐列表
+     */
+    public List<MusicInfo> getOneColumnMusicList() {
+        return oneColumnMusicList;
+    }
+
+    /**
+     * 获取一行两列音乐列表
+     *
+     * @return 一行两列音乐列表
+     */
+    public List<MusicInfo> getTwoColumnsMusicList() {
+        return twoColumnsMusicList;
+    }
+
+    /**
+     * 获取是否为最后一页的 LiveData
+     *
+     * @return 是否为最后一页的 LiveData
+     */
+    public LiveData<Boolean> getIsLastPageLiveData() {
+        return isLastPageLiveData;
+    }
+
+
+    // 获取播放列表的 LiveData
+    public LiveData<List<MusicInfo>> getPlayListLiveData() {
+        return playListLiveData;
+    }
+
+    /**
      * 获取存储音乐主页响应数据的 LiveData 对象。
      * 外部类可以通过观察这个 LiveData 对象来获取数据更新。
      *
@@ -48,6 +109,14 @@ public class MusicHomeViewModel extends AndroidViewModel {
      */
     public LiveData<MusicHomePageResponse> getMusicHomePageResponseLiveData() {
         return musicHomePageResponseLiveData;
+    }
+
+    public MutableLiveData<Boolean> getIsMusicPaused() {
+        return isMusicPaused;
+    }
+
+    public void setIsMusicPaused(boolean paused) {
+        isMusicPaused.setValue(paused);
     }
 
     /**
@@ -150,48 +219,44 @@ public class MusicHomeViewModel extends AndroidViewModel {
         }
     }
 
-    /**
-     * 获取 Banner 音乐列表
-     *
-     * @return Banner 音乐列表
-     */
-    public List<MusicInfo> getBannerMusicList() {
-        return bannerMusicList;
+
+    // 向播放列表中添加音乐
+    public void addMusicToPlayList(MusicInfo musicInfo) {
+        List<MusicInfo> currentList = playListLiveData.getValue();
+        if (currentList == null) {
+            currentList = new ArrayList<>();
+        }
+        currentList.add(musicInfo);
+        playListLiveData.setValue(currentList);
     }
 
-    /**
-     * 获取横滑大卡音乐列表
-     *
-     * @return 横滑大卡音乐列表
-     */
-    public List<MusicInfo> getCardMusicList() {
-        return cardMusicList;
+    // 向播放列表的指定位置插入音乐
+    public void insertMusicToPlayList(MusicInfo musicInfo, int insertIndex) {
+        List<MusicInfo> currentList = playListLiveData.getValue();
+        Log.d(TAG, "准备插入音乐，当前播放列表大小: " + (currentList != null ? currentList.size() : 0));
+        Log.d(TAG, "插入位置: " + insertIndex);
+        if (currentList == null) {
+            currentList = new ArrayList<>();
+        }
+
+        if (insertIndex >= 0 && insertIndex <= currentList.size()) {
+            // 创建一个新的列表
+            List<MusicInfo> newPlayList = new ArrayList<>(currentList);
+            newPlayList.add(insertIndex, musicInfo);
+
+            playListLiveData.setValue(newPlayList);
+            //printPlayList();
+        }
     }
 
-    /**
-     * 获取每日推荐音乐列表
-     *
-     * @return 每日推荐音乐列表
-     */
-    public List<MusicInfo> getOneColumnMusicList() {
-        return oneColumnMusicList;
+
+    // 获取当前播放音乐的索引
+    public LiveData<Integer> getCurrentMusic() {
+        return currentMusic;
     }
 
-    /**
-     * 获取一行两列音乐列表
-     *
-     * @return 一行两列音乐列表
-     */
-    public List<MusicInfo> getTwoColumnsMusicList() {
-        return twoColumnsMusicList;
-    }
-
-    /**
-     * 获取是否为最后一页的 LiveData
-     *
-     * @return 是否为最后一页的 LiveData
-     */
-    public LiveData<Boolean> getIsLastPageLiveData() {
-        return isLastPageLiveData;
+    // 设置当前播放音乐的索引
+    public void setCurrentMusic(int index) {
+        currentMusic.setValue(index);
     }
 }

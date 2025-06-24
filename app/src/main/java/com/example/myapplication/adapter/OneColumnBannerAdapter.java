@@ -11,16 +11,19 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.example.myapplication.R;
 import com.example.myapplication.models.MusicInfo;
+import com.example.myapplication.viewmodel.MusicHomeViewModel;
 import com.youth.banner.adapter.BannerAdapter;
 import java.util.List;
 
 public class OneColumnBannerAdapter extends BannerAdapter<MusicInfo, OneColumnBannerAdapter.OneColumnCardHolder> {
 
     private Context context;
+    private MusicHomeViewModel musicHomeViewModel;
 
-    public OneColumnBannerAdapter(List<MusicInfo> data, Context context) {
+    public OneColumnBannerAdapter(List<MusicInfo> data, Context context, MusicHomeViewModel musicHomeViewModel) {
         super(data);
         this.context = context;
+        this.musicHomeViewModel = musicHomeViewModel;
     }
 
     @Override
@@ -54,7 +57,7 @@ public class OneColumnBannerAdapter extends BannerAdapter<MusicInfo, OneColumnBa
 
         // 为增加图标添加点击事件，显示增加至候选的弹窗
         holder.addMusicIcon.setOnClickListener(v -> {
-            showAddToCandidateDialog(data.getMusicName());
+            showAddToCandidateDialog(data);
         });
     }
 
@@ -66,12 +69,14 @@ public class OneColumnBannerAdapter extends BannerAdapter<MusicInfo, OneColumnBa
                 .show();
     }
 
-    private void showAddToCandidateDialog(String musicName) {
+    private void showAddToCandidateDialog(MusicInfo musicInfo) {
         AlertDialog.Builder builder = new AlertDialog.Builder(context);
         builder.setTitle("增加至候选")
-                .setMessage("是否将 " + musicName + " 增加至候选？")
+                .setMessage("是否将 " + musicInfo.getMusicName() + " 增加至候选？")
                 .setPositiveButton("是", (dialog, which) -> {
-                    // 处理增加至候选的逻辑
+                    if (musicHomeViewModel != null) {
+                        musicHomeViewModel.addMusicToPlayList(musicInfo);
+                    }
                     dialog.dismiss();
                 })
                 .setNegativeButton("否", (dialog, which) -> dialog.dismiss())

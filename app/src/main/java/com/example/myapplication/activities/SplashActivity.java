@@ -43,7 +43,7 @@ public class SplashActivity extends AppCompatActivity {
 
         // 检查是否已同意隐私协议
         if (prefManager.hasAgreedPrivacy()) {
-            new Handler(Looper.getMainLooper()).postDelayed(this::goToMainActivity, 1000);
+            new Handler(Looper.getMainLooper()).postDelayed(this::goToMainActivity, 100);
             // 已同意，直接跳转到首页
 
         } else {
@@ -111,11 +111,7 @@ public class SplashActivity extends AppCompatActivity {
         });
 
         dialog.show();
-        // 设置对话框的宽度和高度
-        //dialog.getWindow().setLayout(283, 239);
-
     }
-
 
     /**
      * 打开URL链接（优化版）

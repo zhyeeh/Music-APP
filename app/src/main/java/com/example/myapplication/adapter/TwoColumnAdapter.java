@@ -1,4 +1,3 @@
-// main/java/com/example/myapplication/adapter/TwoColumnAdapter.java
 package com.example.myapplication.adapter;
 
 import android.app.AlertDialog;
@@ -12,16 +11,19 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.example.myapplication.R;
 import com.example.myapplication.models.MusicInfo;
+import com.example.myapplication.viewmodel.MusicHomeViewModel;
 import java.util.List;
 
 public class TwoColumnAdapter extends RecyclerView.Adapter<TwoColumnAdapter.CardHolder> {
 
     private Context context;
     private List<MusicInfo> oneColumnMusicList;
+    private MusicHomeViewModel musicHomeViewModel;
 
-    public TwoColumnAdapter(Context context, List<MusicInfo> oneColumnMusicList) {
+    public TwoColumnAdapter(Context context, List<MusicInfo> oneColumnMusicList, MusicHomeViewModel musicHomeViewModel) {
         this.context = context;
         this.oneColumnMusicList = oneColumnMusicList;
+        this.musicHomeViewModel = musicHomeViewModel;
     }
 
     @Override
@@ -45,10 +47,7 @@ public class TwoColumnAdapter extends RecyclerView.Adapter<TwoColumnAdapter.Card
         holder.titleView.setText(musicInfo.getMusicName());
         holder.authorView.setText(musicInfo.getAuthor());
 
-        // 设置点击事件
-        holder.itemView.setOnClickListener(v -> {
-            // 处理卡片点击
-        });
+
 
         // 为图标添加点击事件，显示音乐名称
         holder.imageView.setOnClickListener(v -> {
@@ -57,7 +56,7 @@ public class TwoColumnAdapter extends RecyclerView.Adapter<TwoColumnAdapter.Card
 
         // 为增加图标添加点击事件，显示增加至候选的弹窗
         holder.addMusicIcon.setOnClickListener(v -> {
-            showAddToCandidateDialog(musicInfo.getMusicName());
+            showAddToCandidateDialog(musicInfo);
         });
     }
 
@@ -69,12 +68,14 @@ public class TwoColumnAdapter extends RecyclerView.Adapter<TwoColumnAdapter.Card
                 .show();
     }
 
-    private void showAddToCandidateDialog(String musicName) {
+    private void showAddToCandidateDialog(MusicInfo musicInfo) {
         AlertDialog.Builder builder = new AlertDialog.Builder(context);
         builder.setTitle("增加至候选")
-                .setMessage("是否将 " + musicName + " 增加至候选？")
+                .setMessage("是否将 " + musicInfo.getMusicName() + " 增加至候选？")
                 .setPositiveButton("是", (dialog, which) -> {
-                    // 处理增加至候选的逻辑
+                    if (musicHomeViewModel != null) {
+                        musicHomeViewModel.addMusicToPlayList(musicInfo);
+                    }
                     dialog.dismiss();
                 })
                 .setNegativeButton("否", (dialog, which) -> dialog.dismiss())

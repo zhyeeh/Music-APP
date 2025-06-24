@@ -1,12 +1,11 @@
 package com.example.myapplication.activities;
 
 import android.annotation.SuppressLint;
+import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.View;
 import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
@@ -17,6 +16,7 @@ import androidx.core.widget.NestedScrollView;
 import com.example.myapplication.R;
 import com.example.myapplication.adapter.HorizontalCardAdapter;
 import com.example.myapplication.adapter.ImageBannerAdapter;
+import com.example.myapplication.adapter.OneColumnBannerAdapter;
 import com.example.myapplication.adapter.TwoColumnAdapter;
 import com.example.myapplication.models.MusicHomePageResponse;
 import com.example.myapplication.models.MusicInfo;
@@ -29,7 +29,7 @@ public class HomeActivity extends AppCompatActivity {
     private static final String TAG = "HomeActivity";
     private Banner<MusicInfo, ImageBannerAdapter> topBanner;
     private Banner<MusicInfo, HorizontalCardAdapter> horizontalCardBanner;
-    private Banner<MusicInfo, HorizontalCardAdapter> oneColumnBanner;
+    private Banner<MusicInfo, OneColumnBannerAdapter> oneColumnBanner;
     private TwoColumnAdapter twoColumnAdapter;
     private RecyclerView twoColumnsRecyclerView;
     private MusicHomeViewModel musicHomeViewModel;
@@ -98,6 +98,25 @@ public class HomeActivity extends AppCompatActivity {
                 });
             }
         });
+
+
+
+        /************************************
+        *
+        * 测试音乐播放器的代码
+        *
+        * ***********************************/
+
+
+
+        // 启动音乐播放活动
+        Intent intent = new Intent(this, MusicPlayActivity.class);
+        startActivity(intent);
+        /*************************************/
+
+
+
+
     }
 
     private void setupTopBanner() {
@@ -107,7 +126,7 @@ public class HomeActivity extends AppCompatActivity {
             return;
         }
 
-        ImageBannerAdapter adapter = new ImageBannerAdapter(bannerMusicList, this);
+        ImageBannerAdapter adapter = new ImageBannerAdapter(bannerMusicList, this, musicHomeViewModel);
         topBanner.setAdapter(adapter)
                 .setIndicator(new CircleIndicator(this))
                 .setLoopTime(3000)
@@ -123,7 +142,7 @@ public class HomeActivity extends AppCompatActivity {
             return;
         }
 
-        HorizontalCardAdapter adapter = new HorizontalCardAdapter(cardMusicList, this);
+        HorizontalCardAdapter adapter = new HorizontalCardAdapter(cardMusicList, this, musicHomeViewModel);
         horizontalCardBanner.setAdapter(adapter)
                 .setBannerGalleryMZ(15, 0.8f) // 使用 MZ 画廊模式（左右卡片可见）
                 .isAutoLoop(false)
@@ -139,7 +158,7 @@ public class HomeActivity extends AppCompatActivity {
             return;
         }
 
-        HorizontalCardAdapter adapter = new HorizontalCardAdapter(oneColumnMusicList, this);
+        OneColumnBannerAdapter adapter = new OneColumnBannerAdapter(oneColumnMusicList, this, musicHomeViewModel);
         oneColumnBanner.setAdapter(adapter)
                 .setIndicator(new CircleIndicator(this))
                 .setLoopTime(3000)
@@ -157,7 +176,7 @@ public class HomeActivity extends AppCompatActivity {
         }
 
         if (twoColumnAdapter == null) {
-            twoColumnAdapter = new TwoColumnAdapter(this, twoColumnsMusicList);
+            twoColumnAdapter = new TwoColumnAdapter(this, twoColumnsMusicList, musicHomeViewModel);
             GridLayoutManager layoutManager = new GridLayoutManager(this, 2);
             twoColumnsRecyclerView.setLayoutManager(layoutManager);
             twoColumnsRecyclerView.setAdapter(twoColumnAdapter);

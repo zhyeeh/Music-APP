@@ -1,0 +1,145 @@
+package com.example.myapplication.player;
+
+import android.content.Context;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.os.Handler;
+import android.widget.Toast;
+
+import java.io.IOException;
+
+public class MusicPlayer {
+    private static MusicPlayer instance;
+    private MediaPlayer mediaPlayer;
+    private Context context;
+    private boolean isPlaying = false;  // 用来表示播放器是否正在播放
+    private boolean isLooping = false;  // 是否循环播放
+    private int currentPosition = 0;  // 当前播放进度
+    private Handler progressHandler = new Handler();
+    private AudioManager audioManager;  // 用于获取和控制音量
+
+    private MusicPlayer(Context context) {
+        this.context = context.getApplicationContext();
+        mediaPlayer = new MediaPlayer();
+        audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+
+        // 设置完成监听器来支持循环播放
+        mediaPlayer.setOnCompletionListener(mp -> {
+            if (isLooping) {
+                // 如果开启了循环播放，重新播放当前歌曲
+                mediaPlayer.seekTo(0);
+                mediaPlayer.start();
+            } else {
+                stopMusic();  // 否则停止播放
+            }
+        });
+    }
+
+    // 获取单例实例
+    public static synchronized MusicPlayer getInstance(Context context) {
+        if (instance == null) {
+            instance = new MusicPlayer(context);
+        }
+        return instance;
+    }
+
+    // 播放音乐
+    public void playMusic(String musicUrl) {
+        try {
+            if (mediaPlayer.isPlaying()) {
+                mediaPlayer.stop();
+            }
+            mediaPlayer.reset();
+            mediaPlayer.setDataSource(musicUrl);
+            mediaPlayer.setOnPreparedListener(mp -> {
+                mp.start();
+                isPlaying = true;
+                currentPosition = 0;
+                startProgressUpdater();
+            });
+            mediaPlayer.prepareAsync(); // 异步准备
+        } catch (IOException e) {
+            e.printStackTrace();
+            // 添加错误提示
+            Toast.makeText(context, "播放失败: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    // 暂停音乐
+    public void pauseMusic() {
+        if (mediaPlayer.isPlaying()) {
+            mediaPlayer.pause();
+            isPlaying = false;  // 设置为暂停
+            currentPosition = mediaPlayer.getCurrentPosition();
+        }
+    }
+
+    // 播放/暂停切换
+    public void togglePlayPause() {
+        if (isPlaying) {
+            pauseMusic();
+        } else {
+            if (mediaPlayer != null && !mediaPlayer.isPlaying()) {
+                mediaPlayer.seekTo(currentPosition);
+                mediaPlayer.start();
+                isPlaying = true;  // 设置为正在播放
+            }
+        }
+    }
+
+    // 停止播放
+    public void stopMusic() {
+        if (mediaPlayer.isPlaying()) {
+            mediaPlayer.stop();
+            isPlaying = false;  // 设置为停止
+            currentPosition = 0;
+        }
+    }
+
+    // 跳转到下一首
+    public void nextSong(String musicUrl) {
+        stopMusic();
+        playMusic(musicUrl);
+    }
+
+    // 获取当前播放进度
+    public int getCurrentPosition() {
+        return mediaPlayer.getCurrentPosition();
+    }
+
+
+
+
+    // 启动进度更新
+    private void startProgressUpdater() {
+        progressHandler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (mediaPlayer.isPlaying()) {
+                    currentPosition = mediaPlayer.getCurrentPosition();
+                    progressHandler.postDelayed(this, 1000);  // 每秒更新一次
+                }
+            }
+        }, 1000);
+    }
+
+    // 设置循环播放模式
+    public void setLooping(boolean looping) {
+        isLooping = looping;
+    }
+
+    // 获取循环播放模式
+    public boolean isLooping() {
+        return isLooping;
+    }
+
+    // 创建 isPlaying 方法来返回播放状态
+    public boolean isPlaying() {
+        return isPlaying;
+    }
+
+    // 添加 getMediaPlayer 方法
+    public MediaPlayer getMediaPlayer() {
+        return mediaPlayer;
+    }
+}
