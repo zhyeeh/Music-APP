@@ -111,6 +111,9 @@ public class SplashActivity extends AppCompatActivity {
         });
 
         dialog.show();
+        // 设置对话框的宽度和高度
+        //dialog.getWindow().setLayout(283, 239);
+
     }
 
 

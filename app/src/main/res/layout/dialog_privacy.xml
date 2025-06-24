@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_width="283dp"
+    android:layout_height="239dp"
     android:orientation="vertical"
-    android:padding="5dp"
-
     android:background="#FFFFFF">
 
     <!-- 标题 -->
@@ -28,7 +26,7 @@
         android:layout_marginBottom="24dp"
         android:gravity="center"
         android:lineSpacingExtra="4dp"
-        android:text="欢迎使用音乐社区，我们将严格遵守相关法律和隐私政策保护您的个人隐私...\n请您阅读并同意"
+        android:text="欢迎使用音乐社区，我们将严格遵守相关法律和隐私政策保护您的个人隐私，请您阅读并同意"
         android:textSize="14sp" />
 
     <Button
