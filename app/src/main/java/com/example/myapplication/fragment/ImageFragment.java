@@ -32,8 +32,6 @@ public class ImageFragment extends Fragment {
     private ImageView ivCover;
     private MusicPlayViewModel viewModel;
     private ObjectAnimator coverAnimator;
-    private float pausedRotation = 0f; // 保存暂停时的旋转角度
-    private boolean isAnimationPaused = false; // 保存动画暂停状态
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -49,7 +47,7 @@ public class ImageFragment extends Fragment {
         ivCover = view.findViewById(R.id.iv_cover);
 
         // 获取共享ViewModel
-        viewModel = new ViewModelProvider(requireActivity()).get(MusicPlayViewModel.class);
+        viewModel  = MusicPlayViewModel.getInstance();;
 
         // 初始化动画
         initCoverAnimation();
@@ -81,8 +79,13 @@ public class ImageFragment extends Fragment {
                 this::loadMusicCoverByIndex);
 
         // 观察播放状态变化，控制动画
-        viewModel.getIsPlayingLiveData().observe(getViewLifecycleOwner(),
-                this::controlCoverAnimation);
+        viewModel.getIsPlayingLiveData().observe(getViewLifecycleOwner(), isPlaying -> {
+            // 打印当前播放状态
+            Log.d(TAG, "Is playing: " + (isPlaying != null ? isPlaying : "null"));
+
+            // 控制封面动画
+            controlCoverAnimation(isPlaying);
+        });
     }
 
     /**

@@ -1,6 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="colorAccent">#03DAC5</color> <!-- 浅绿色，强调色 -->
+    <!-- 基础颜色 -->
+    <color name="blue">#1E88E5</color>              <!-- 蓝色，示例值，可根据需求调整 -->
+
+    <!-- 主色调（通常用于品牌标识） -->
+    <color name="primary">#3F51B5</color>          <!-- 靛蓝色，Android默认主色调，可自定义 -->
+
+    <!-- 透明色 -->
+    <color name="transparent">@android:color/transparent</color>
+
+    <!-- 文本主色（通常为深色文本） -->
+    <color name="text_primary">#333333</color>     <!-- 深灰色文本，可根据UI设计调整 -->
+    <color name="black">#000000 </color>>
+    <color name="colorAccent">#03A9F4</color>    <!-- 强调色，通常用于控件选中状态 -->
+    <color name="white">@android:color/white</color>  <!-- 白色，引用系统资源 -->
 </resources>

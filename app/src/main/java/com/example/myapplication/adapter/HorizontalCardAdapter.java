@@ -59,7 +59,7 @@ public class HorizontalCardAdapter extends BannerAdapter<MusicInfo, HorizontalCa
             Log.d(TAG, "点击图片，添加音乐到播放列表并跳转播放界面");
 
             // 获取当前播放列表和索引
-            List<MusicInfo> playList = musicHomeViewModel.getPlayListLiveData().getValue();
+            //List<MusicInfo> playList = musicHomeViewModel.getPlayListLiveData().getValue();
 
             // 插入音乐到当前位置
             musicHomeViewModel.insertMusicAtCurrentPosition(data);
@@ -67,9 +67,6 @@ public class HorizontalCardAdapter extends BannerAdapter<MusicInfo, HorizontalCa
 
             // 跳转播放界面
             Intent intent = new Intent(context, MusicPlayActivity.class);
-            if (playList != null) {
-                intent.putParcelableArrayListExtra("playList", new ArrayList<>(playList));
-            }
             context.startActivity(intent);
         });
 

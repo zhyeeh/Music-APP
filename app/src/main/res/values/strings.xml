@@ -2,4 +2,6 @@
     <string name="app_name">My Application</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+    <!-- 在res/values/strings.xml中添加 -->
+    <string name="playlist_title_with_count">播放列表 (%d)</string>
 </resources>

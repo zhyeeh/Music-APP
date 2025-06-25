@@ -3,6 +3,7 @@ package com.example.myapplication.activities;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
@@ -10,8 +11,13 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.TextView;
+import android.content.SharedPreferences;
+import android.animation.ObjectAnimator;
+import android.animation.AnimatorSet;
+import android.widget.Toast;
 
 import com.example.myapplication.adapter.MusicFragmentAdapter;
+import com.example.myapplication.fragment.PlaylistBottomSheetFragment;
 import com.example.myapplication.models.MusicInfo;
 import com.example.myapplication.models.PlayList;
 import com.example.myapplication.player.MusicPlayer;
@@ -29,23 +35,21 @@ import java.util.List;
 public class MusicPlayActivity extends AppCompatActivity {
     private static final String TAG = "MusicPlayActivity";
     private MusicPlayViewModel viewModel;
-    private ImageView btnClose, btnLoopMode, btnPrevious, btnPlayPause, btnNext,btn_playlist;
+    private ImageView btnClose, btnLoopMode, btnPrevious, btnPlayPause, btnNext,btn_playlist,btn_love;
     private TextView tvMusicName, tvAuthor, tvCurrentTime, tvTotalTime;
     private SeekBar sbProgress;
     private Handler handler = new Handler();
     private boolean isDraggingSeekBar = false;
+    private MusicPlayer musicPlayer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_music_play);
-
         // 初始化ViewModel
-        viewModel = new ViewModelProvider(this).get(MusicPlayViewModel.class);
-        viewModel.initMusicPlayer(MusicPlayer.getInstance(this));
+        viewModel = MusicPlayViewModel.getInstance();;
 
-        // 从Intent获取数据
-        getPlayListFromIntent();
+
 
         // 初始化视图
         initViews();
@@ -61,35 +65,17 @@ public class MusicPlayActivity extends AppCompatActivity {
 
         // 设置进度更新
         setupProgressUpdater();
+
+        // 初始化收藏状态
+        initializeFavoriteStatus();
+
+        viewModel.startMusic();
     }
 
-    private void getPlayListFromIntent() {
-        Intent intent = getIntent();
-        if (intent != null) {
-            // 获取音乐列表
-            ArrayList<MusicInfo> musicInfoList = intent.getParcelableArrayListExtra("playList");
-            int currentIndex = intent.getIntExtra("currentMusicIndex", 0);
 
-            // 获取PlayList单例
-            PlayList playList = PlayList.getInstance();
-
-            // 清空原有列表
-            playList.getMusicList().clear();
-
-            // 将音乐列表添加到PlayList中
-            if (musicInfoList != null) {
-                for (MusicInfo musicInfo : musicInfoList) {
-                    playList.addMusicToEnd(musicInfo);
-                }
-            }
-
-            // 设置PlayList到ViewModel
-            //viewModel.setPlayList(playList);
-
-            // 设置当前音乐索引
-            viewModel.setCurrentMusicIndex(currentIndex);
-        }
-    }
+    private ImageView ivHeart;
+    private SharedPreferences favoritePrefs;
+    private boolean isFavorite = false;
 
     private void initViews() {
         btnClose = findViewById(R.id.btn_close);
@@ -103,6 +89,10 @@ public class MusicPlayActivity extends AppCompatActivity {
         btnNext = findViewById(R.id.btn_next);
         btnLoopMode=findViewById(R.id.btn_loop_mode);
         btn_playlist=findViewById(R.id.btn_playlist);
+        ivHeart = findViewById(R.id.iv_heart);
+        
+        // 初始化SharedPreferences
+        favoritePrefs = getSharedPreferences("MusicFavorites", MODE_PRIVATE);
     }
 
     private void setupViewPager() {
@@ -186,12 +176,6 @@ public class MusicPlayActivity extends AppCompatActivity {
     private void setButtonListeners() {
         btnClose.setOnClickListener(v -> {
             viewModel.getIsPlayingLiveData().observe(this, isPlaying -> {
-                if (isPlaying != null && isPlaying) {
-                    MusicPlayer.getInstance(this).stopMusic();
-                }
-                Intent intent = new Intent(this, HomeActivity.class);
-
-                startActivity(intent);
                 finish();
             });
         });
@@ -199,6 +183,8 @@ public class MusicPlayActivity extends AppCompatActivity {
         btnPlayPause.setOnClickListener(v -> viewModel.togglePlayPause());
         btnNext.setOnClickListener(v -> viewModel.playNext());
         btnPrevious.setOnClickListener(v -> viewModel.playPrevious());
+        // 收藏按钮点击事件
+        ivHeart.setOnClickListener(v -> toggleFavorite());
         // 切换播放模式
         btnLoopMode.setOnClickListener(v -> {
             viewModel.toggleLoopMode(); // 切换播放模式
@@ -219,20 +205,76 @@ public class MusicPlayActivity extends AppCompatActivity {
             @Override
             public void onStopTrackingTouch(SeekBar seekBar) {
                 isDraggingSeekBar = false;
-                MusicPlayer.getInstance(MusicPlayActivity.this)
-                        .getMediaPlayer()
+                MusicPlayer.getMediaPlayer()
                         .seekTo(seekBar.getProgress());
             }
         });
+        btn_playlist.setOnClickListener(v -> {
+            // 获取单例的播放列表
+            PlayList playList = PlayList.getInstance();
+
+            // 检查播放列表是否为空，可以根据需要添加逻辑
+            if (playList.size() > 0) {
+                // 创建并显示 BottomSheet
+                PlaylistBottomSheetFragment playlistBottomSheet = new PlaylistBottomSheetFragment();
+                playlistBottomSheet.show(getSupportFragmentManager(), playlistBottomSheet.getTag());
+            } else {
+                // 如果播放列表为空，提示用户
+                Toast.makeText(getApplicationContext(), "播放列表为空", Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void toggleFavorite() {
+        MusicInfo currentMusic = viewModel.getCurrentMusic();
+        if (currentMusic == null) return;
+
+        String musicId = currentMusic.getMusicName();
+        isFavorite = favoritePrefs.getBoolean(musicId, false);
+        isFavorite = !isFavorite;
+
+        // 保存收藏状态到SharedPreferences
+        favoritePrefs.edit().putBoolean(musicId, isFavorite).apply();
+
+        // 根据状态设置图标和动画
+        if (isFavorite) {
+            ivHeart.setImageResource(R.drawable.ic_heart);
+            startFavoriteAnimation();
+        } else {
+            ivHeart.setImageResource(R.drawable.ic_heart_filled);
+            startUnfavoriteAnimation();
+        }
+    }
+
+    private void startFavoriteAnimation() {
+        // 放大后缩小并旋转动画
+        ObjectAnimator scaleX = ObjectAnimator.ofFloat(ivHeart, "scaleX", 1.0f, 1.2f, 1.0f);
+        ObjectAnimator scaleY = ObjectAnimator.ofFloat(ivHeart, "scaleY", 1.0f, 1.2f, 1.0f);
+        ObjectAnimator rotationY = ObjectAnimator.ofFloat(ivHeart, "rotationY", 0f, 360f);
+
+        AnimatorSet animatorSet = new AnimatorSet();
+        animatorSet.playTogether(scaleX, scaleY, rotationY);
+        animatorSet.setDuration(1000);
+        animatorSet.start();
+    }
+
+    private void startUnfavoriteAnimation() {
+        // 缩小后放大动画
+        ObjectAnimator scaleX = ObjectAnimator.ofFloat(ivHeart, "scaleX", 1.0f, 0.8f, 1.0f);
+        ObjectAnimator scaleY = ObjectAnimator.ofFloat(ivHeart, "scaleY", 1.0f, 0.8f, 1.0f);
+
+        AnimatorSet animatorSet = new AnimatorSet();
+        animatorSet.playTogether(scaleX, scaleY);
+        animatorSet.setDuration(1000);
+        animatorSet.start();
     }
 
     private void setupProgressUpdater() {
         handler.postDelayed(new Runnable() {
             @Override
             public void run() {
-                if (MusicPlayer.getInstance(MusicPlayActivity.this).isPlaying()) {
-                    int currentPos = MusicPlayer.getInstance(MusicPlayActivity.this)
-                            .getCurrentPosition();
+                if (MusicPlayer.isPlaying()) {
+                    int currentPos = MusicPlayer.getCurrentPosition();
                     viewModel.updateProgress(currentPos);
                 }
                 handler.postDelayed(this, 1000);
@@ -244,6 +286,17 @@ public class MusicPlayActivity extends AppCompatActivity {
         int minutes = (milliseconds / 1000) / 60;
         int seconds = (milliseconds / 1000) % 60;
         return String.format("%02d:%02d", minutes, seconds);
+    }
+
+    private void initializeFavoriteStatus() {
+        // 获取当前音乐
+        MusicInfo currentMusic = viewModel.getCurrentMusic();
+        if (currentMusic != null) {
+            String musicId = currentMusic.getMusicName();
+            // 从SharedPreferences中读取收藏状态
+            isFavorite = favoritePrefs.getBoolean(musicId, false);
+            ivHeart.setImageResource(isFavorite ? R.drawable.ic_heart : R.drawable.ic_heart_filled);
+        }
     }
 
     @Override

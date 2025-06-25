@@ -5,6 +5,7 @@
     android:layout_height="match_parent"
     >
 
+
     <!-- 歌曲封面图片，占据主要区域 -->
     <ImageView
         android:id="@+id/iv_cover"

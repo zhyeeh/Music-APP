@@ -62,7 +62,7 @@ public class LyricFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        musicPlayViewModel = new ViewModelProvider(requireActivity()).get(MusicPlayViewModel.class);
+        musicPlayViewModel =  MusicPlayViewModel.getInstance();;
         setupObservers();
         setupLyricUpdater();
     }

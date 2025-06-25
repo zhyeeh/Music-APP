@@ -3,8 +3,16 @@ package com.example.myapplication.activities;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
 import android.util.Log;
+import android.view.View;
+import android.widget.Button;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.SeekBar;
+import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.Observer;
@@ -13,16 +21,23 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.core.widget.NestedScrollView;
+
+import com.bumptech.glide.Glide;
 import com.example.myapplication.R;
 import com.example.myapplication.adapter.HorizontalCardAdapter;
 import com.example.myapplication.adapter.ImageBannerAdapter;
 import com.example.myapplication.adapter.OneColumnBannerAdapter;
 import com.example.myapplication.adapter.TwoColumnAdapter;
+import com.example.myapplication.fragment.PlaylistBottomSheetFragment;
 import com.example.myapplication.models.MusicHomePageResponse;
 import com.example.myapplication.models.MusicInfo;
+import com.example.myapplication.models.PlayList;
+import com.example.myapplication.player.MusicPlayer;
 import com.example.myapplication.viewmodel.MusicHomeViewModel;
+import com.example.myapplication.viewmodel.MusicPlayViewModel;
 import com.youth.banner.Banner;
 import com.youth.banner.indicator.CircleIndicator;
+
 import java.util.List;
 
 public class HomeActivity extends AppCompatActivity {
@@ -35,6 +50,9 @@ public class HomeActivity extends AppCompatActivity {
     private MusicHomeViewModel musicHomeViewModel;
     private SwipeRefreshLayout swipeRefreshLayout;
     private NestedScrollView nestedScrollView;
+    private MusicPlayViewModel musicPlayViewModel;
+    private Handler handler = new Handler();
+    private boolean isDraggingSeekBar = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -51,7 +69,13 @@ public class HomeActivity extends AppCompatActivity {
         oneColumnBanner = findViewById(R.id.one_column_banner);
         twoColumnsRecyclerView = findViewById(R.id.two_columns_recyclerView);
 
+
         musicHomeViewModel = new ViewModelProvider(this).get(MusicHomeViewModel.class);
+        musicPlayViewModel = MusicPlayViewModel.getInstance();
+        // 手动初始化 MusicPlayer 实例
+        MusicPlayer musicPlayer = new MusicPlayer(this);
+        // 初始化 ViewModel 中的 MusicPlayer
+        musicPlayViewModel.initMusicPlayer(musicPlayer);
 
         // 设置刷新监听器
         swipeRefreshLayout.setOnRefreshListener(() -> {
@@ -99,7 +123,8 @@ public class HomeActivity extends AppCompatActivity {
             }
         });
 
-
+        // 获取悬浮框视图
+        setupBottomFloatBar();
 
         /************************************
          *
@@ -108,15 +133,37 @@ public class HomeActivity extends AppCompatActivity {
          * ***********************************/
 
 
-
 //        // 启动音乐播放活动
 //        Intent intent = new Intent(this, MusicPlayActivity.class);
 //        startActivity(intent);
         /*************************************/
 
 
+    }
 
+    @Override
+    protected void onResume() {
 
+        super.onResume();
+        MusicInfo currentMusic = musicPlayViewModel.getCurrentMusic();
+        View bottomFloatBar = findViewById(R.id.bottom_float_bar);
+        if (currentMusic != null) {
+            TextView musicName = bottomFloatBar.findViewById(R.id.music_name);  // 音乐名称
+            TextView musicAuthor = bottomFloatBar.findViewById(R.id.music_author);  // 音乐名称
+            ImageView musicImage = bottomFloatBar.findViewById(R.id.music_image);  // 音乐图片
+            bottomFloatBar.setVisibility(View.VISIBLE);
+            musicName.setText(currentMusic.getMusicName());
+            musicAuthor.setText(currentMusic.getAuthor());
+            Glide.with(this)
+                    .load(currentMusic.getCoverUrl())
+                    .into(musicImage);
+
+        } else {
+            bottomFloatBar.setVisibility(View.GONE);
+
+        }
+        System.console();
+        super.onResume();
     }
 
     private void setupTopBanner() {
@@ -186,4 +233,134 @@ public class HomeActivity extends AppCompatActivity {
 
         Log.d(TAG, "一行两列 RecyclerView 设置完成，数据大小: " + twoColumnsMusicList.size());
     }
+
+    private void setupBottomFloatBar() {
+        // 获取悬浮框视图
+        View bottomFloatBar = findViewById(R.id.bottom_float_bar);
+
+        // 获取控件
+        ImageView musicImage = bottomFloatBar.findViewById(R.id.music_image);  // 音乐图片
+        ImageButton playPauseButton = bottomFloatBar.findViewById(R.id.play_pause_button); // 播放暂停按钮
+        SeekBar progressSeekBar = bottomFloatBar.findViewById(R.id.progress_bar);  // 进度条
+        TextView musicName = bottomFloatBar.findViewById(R.id.music_name);  // 音乐名称
+        TextView musicAuthor = bottomFloatBar.findViewById(R.id.music_author);  // 音乐作者
+        ImageButton playlistButton = bottomFloatBar.findViewById(R.id.lv_playlist);
+        // 设置播放按钮的点击事件
+        playPauseButton.setOnClickListener(v -> {
+            musicPlayViewModel.togglePlayPause();
+        });
+
+        // 监听当前音乐变化
+        musicPlayViewModel.getCurrentMusicIndexLiveData().observe(this, index -> {
+            MusicInfo currentMusic = musicPlayViewModel.getCurrentMusic();
+            if (currentMusic != null) {
+                bottomFloatBar.setVisibility(View.VISIBLE);  // 显示悬浮框
+                musicName.setText(currentMusic.getMusicName());
+                musicAuthor.setText(currentMusic.getAuthor());
+                Glide.with(this)
+                        .load(currentMusic.getCoverUrl())
+                        .into(musicImage);
+            } else {
+                bottomFloatBar.setVisibility(View.GONE);  // 隐藏悬浮框
+                return;
+            }
+        });
+
+        // 监听播放状态的变化（播放或暂停）
+        musicPlayViewModel.getIsPlayingLiveData().observe(this, isPlaying -> {
+            if (isPlaying != null && isPlaying) {
+                playPauseButton.setImageResource(android.R.drawable.ic_media_pause);  // 设置为暂停图标
+            } else {
+                playPauseButton.setImageResource(android.R.drawable.ic_media_play);  // 设置为播放图标
+            }
+        });
+
+        // 监听音乐总时长
+        musicPlayViewModel.getDurationLiveData().observe(this, duration -> {
+            if (duration != null) {
+                progressSeekBar.setMax(duration);  // 设置最大进度
+            }
+        });
+
+        // 监听播放进度的变化
+        musicPlayViewModel.getCurrentPositionLiveData().observe(this, currentPosition -> {
+            if (currentPosition != null) {
+                progressSeekBar.setProgress(currentPosition);  // 设置当前进度
+                //tvCurrentTime.setText(formatTime(currentPosition));  // 更新当前时间
+            }
+        });
+
+        playlistButton.setOnClickListener(v -> {
+            // 获取单例的播放列表
+            PlayList playList = PlayList.getInstance();
+
+            // 检查播放列表是否为空，可以根据需要添加逻辑
+            if (playList.size() > 0) {
+                // 创建并显示 BottomSheet
+                PlaylistBottomSheetFragment playlistBottomSheet = new PlaylistBottomSheetFragment();
+                playlistBottomSheet.show(getSupportFragmentManager(), playlistBottomSheet.getTag());
+            } else {
+                // 如果播放列表为空，提示用户
+                Toast.makeText(getApplicationContext(), "播放列表为空", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        // 禁用进度条的用户交互，确保只能监听更新进度
+        progressSeekBar.setEnabled(true);
+
+        // 监听进度条的拖动
+        progressSeekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (fromUser) {  // 只有当用户拖动进度条时才更新时间
+                    //tvCurrentTime.setText(formatTime(progress));  // 更新显示的当前时间
+                }
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+                // 标记拖动开始，避免在拖动时自动更新
+                isDraggingSeekBar = true;
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                // 标记拖动结束，手动更新播放位置
+                isDraggingSeekBar = false;
+                MusicPlayer.getMediaPlayer().seekTo(seekBar.getProgress());
+            }
+        });
+
+        // 设置悬浮框的点击事件，点击时跳转到 MusicPlayActivity
+        bottomFloatBar.setOnClickListener(v -> {
+            Intent intent = new Intent(this, MusicPlayActivity.class);
+            startActivity(intent);
+        });
+
+        // 定时更新进度条和当前时间
+        setupProgressUpdater(progressSeekBar);
+    }
+
+    private void setupProgressUpdater(SeekBar progressSeekBar) {
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (!isDraggingSeekBar && MusicPlayer.isPlaying()) {
+                    int currentPos = MusicPlayer.getCurrentPosition();  // 获取当前播放位置
+                    progressSeekBar.setProgress(currentPos);  // 更新进度条
+                    //tvCurrentTime.setText(formatTime(currentPos));  // 更新显示的当前时间
+                }
+                handler.postDelayed(this, 1000);  // 每秒更新一次
+            }
+        }, 1000);
+    }
+
+    private String formatTime(int milliseconds) {
+        int minutes = (milliseconds / 1000) / 60;
+        int seconds = (milliseconds / 1000) % 60;
+        return String.format("%02d:%02d", minutes, seconds);
+    }
+
 }
+
+

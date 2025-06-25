@@ -10,12 +10,12 @@ import android.widget.Toast;
 import java.io.IOException;
 
 public class MusicPlayer {
-    private static MusicPlayer instance;
-    private MediaPlayer mediaPlayer;
+
+    private static MediaPlayer mediaPlayer;
     private Context context;
-    private boolean isPlaying = false;  // 用来表示播放器是否正在播放
+    private static boolean isPlaying = false;  // 用来表示播放器是否正在播放
     private boolean isLooping = false;  // 是否循环播放
-    private int currentPosition = 0;  // 当前播放进度
+    private static int currentPosition = 0;  // 当前播放进度
     private Handler progressHandler = new Handler();
     private AudioManager audioManager;  // 用于获取和控制音量
     // 新增接口，用于回调音乐准备完成事件
@@ -23,13 +23,14 @@ public class MusicPlayer {
         void onPrepared(int duration);
     }
 
-    private OnMusicPreparedListener onMusicPreparedListener;
 
+
+    private OnMusicPreparedListener onMusicPreparedListener;
     public void setOnMusicPreparedListener(OnMusicPreparedListener listener) {
         this.onMusicPreparedListener = listener;
     }
 
-    private MusicPlayer(Context context) {
+    public MusicPlayer(Context context) {
         this.context = context.getApplicationContext();
         mediaPlayer = new MediaPlayer();
         audioManager = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
@@ -46,13 +47,6 @@ public class MusicPlayer {
         });
     }
 
-    // 获取单例实例
-    public static synchronized MusicPlayer getInstance(Context context) {
-        if (instance == null) {
-            instance = new MusicPlayer(context);
-        }
-        return instance;
-    }
 
     // 播放音乐
     public void playMusic(String musicUrl) {
@@ -104,7 +98,7 @@ public class MusicPlayer {
     }
 
     // 停止播放
-    public void stopMusic() {
+    public static void stopMusic() {
         if (mediaPlayer.isPlaying()) {
             mediaPlayer.stop();
             isPlaying = false;  // 设置为停止
@@ -119,7 +113,7 @@ public class MusicPlayer {
     }
 
     // 获取当前播放进度
-    public int getCurrentPosition() {
+    public static int getCurrentPosition() {
         return mediaPlayer.getCurrentPosition();
     }
 
@@ -155,12 +149,12 @@ public class MusicPlayer {
     }
 
     // 创建 isPlaying 方法来返回播放状态
-    public boolean isPlaying() {
+    public static boolean isPlaying() {
         return isPlaying;
     }
 
     // 添加 getMediaPlayer 方法
-    public MediaPlayer getMediaPlayer() {
+    public static MediaPlayer getMediaPlayer() {
         return mediaPlayer;
     }
     /**
@@ -182,7 +176,7 @@ public class MusicPlayer {
         } catch (Exception e) {
             Log.e("MusicPlayer", "释放资源失败", e);
         } finally {
-            instance = null;
+
         }
     }
 }
