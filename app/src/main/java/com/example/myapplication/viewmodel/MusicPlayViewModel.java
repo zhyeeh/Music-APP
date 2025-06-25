@@ -1,5 +1,6 @@
 package com.example.myapplication.viewmodel;
 
+import android.graphics.Color;
 import android.util.Log;
 
 import androidx.lifecycle.LiveData;
@@ -38,6 +39,8 @@ public class MusicPlayViewModel extends ViewModel {
     private final MutableLiveData<Integer> currentPositionLiveData;
     // 音乐总时长（毫秒）
     private final MutableLiveData<Integer> durationLiveData;
+    // 背景颜色
+    private final MutableLiveData<Integer> backgroundcolorLiveData;
 
     // 音乐播放器实例
     private MusicPlayer musicPlayer;
@@ -50,6 +53,7 @@ public class MusicPlayViewModel extends ViewModel {
         currentPositionLiveData = new MutableLiveData<>(DEFAULT_INDEX);
         durationLiveData = new MutableLiveData<>(DEFAULT_DURATION);
         loopModeLiveData = new MutableLiveData<>(NORMAL); // 默认顺序播放
+        backgroundcolorLiveData = new MutableLiveData<>(Color.BLACK);
     }
 
     /**
@@ -109,6 +113,15 @@ public class MusicPlayViewModel extends ViewModel {
         } else {
             Log.w(TAG, "Invalid music index: " + index + ", list size: " + (getPlayList() != null ? getPlayList().size() : 0));
         }
+    }
+
+    /**
+     * 设置当前背景颜色
+     *
+     * @param color 背景颜色
+     */
+    public void setBackgroundColor(int color) {
+        backgroundcolorLiveData.setValue(color);
     }
 
     /**
@@ -299,6 +312,14 @@ public class MusicPlayViewModel extends ViewModel {
      */
     public long getCurrentTime() {
         return musicPlayer.getCurrentPosition();
+    }
+
+    /**
+     * 获取当前背景颜色（毫秒）
+     * @return 当前背景颜色
+     */
+    public MutableLiveData<Integer> getBackgroundColorLiveData() {
+        return backgroundcolorLiveData;
     }
 
     /* ====================== 资源释放 ====================== */

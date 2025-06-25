@@ -1,6 +1,8 @@
 package com.example.myapplication.fragment;
 
 import android.animation.ObjectAnimator;
+import android.graphics.Bitmap;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -13,6 +15,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.palette.graphics.Palette;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
@@ -106,6 +109,36 @@ public class ImageFragment extends Fragment {
                 .load(musicInfo.getCoverUrl())
                 .apply(RequestOptions.circleCropTransform())
                 .into(ivCover);
+        // 提取主色并存储到ViewModel中
+        Glide.with(requireContext())
+                .asBitmap()
+                .load(musicInfo.getCoverUrl())
+                .into(new com.bumptech.glide.request.target.SimpleTarget<Bitmap>() {
+                    @Override
+                    public void onResourceReady(@NonNull Bitmap resource, @Nullable com.bumptech.glide.request.transition.Transition<? super Bitmap> transition) {
+                        extractAndSetBackgroundColor(resource);
+                    }
+                });
+    }
+
+    /**
+     * 提取图片的主色并设置到ViewModel中
+     */
+    private void extractAndSetBackgroundColor(Bitmap bitmap) {
+        // 使用 Palette 提取主色
+        Palette.from(bitmap).generate(new Palette.PaletteAsyncListener() {
+            @Override
+            public void onGenerated(Palette palette) {
+                if (palette != null) {
+                    // 提取主色
+                    int dominantColor = palette.getDominantColor(Color.BLACK);
+                    Log.d(TAG, "提取的主色: " + dominantColor);
+
+                    // 将颜色设置到ViewModel中
+                    viewModel.setBackgroundColor(dominantColor);
+                }
+            }
+        });
     }
 
     /**

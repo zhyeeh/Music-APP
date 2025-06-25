@@ -112,6 +112,21 @@ public class MusicPlayActivity extends AppCompatActivity {
     }
 
     private void setupObservers() {
+
+        // 观察背景颜色变化
+        viewModel.getBackgroundColorLiveData().observe(this, color -> {
+            if (color != null) {
+                // 打印日志，显示颜色变化
+                Log.d(TAG, "背景颜色已更新: " + String.format("#%06X", (0xFFFFFF & color)));
+                // 更新Activity背景颜色
+                View rootView = findViewById(R.id.background_page);
+                rootView.setBackgroundColor(color);
+                ViewPager2 fragmentView=findViewById(R.id.view_pager);
+                fragmentView.setBackgroundColor(color);
+                // 打印更新后的背景颜色
+                Log.d(TAG, "Activity背景已更新为: " + String.format("#%06X", (0xFFFFFF & color)));
+            }
+        });
         // 观察循环模式变化
         viewModel.getLoopModeLiveData().observe(this, loopMode -> {
             switch (loopMode) {
