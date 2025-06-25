@@ -2,6 +2,7 @@ package com.example.myapplication.fragment;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -21,7 +22,7 @@ import com.example.myapplication.viewmodel.MusicPlayViewModel;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 public class PlaylistBottomSheetFragment extends BottomSheetDialogFragment {
-
+    private static final String TAG = "PlaylistBottomSheetFragment";
     private RecyclerView recyclerView;
     private PlaylistAdapter adapter;
     private MusicPlayViewModel musicPlayViewModel;
@@ -59,25 +60,9 @@ public class PlaylistBottomSheetFragment extends BottomSheetDialogFragment {
 
             @Override
             public void onDeleteClick(int position) {
-                PlayList playList = musicPlayViewModel.getPlayList();
-                if (playList != null && position < playList.size()) {
-                    // 记录当前播放位置
-                    int currentIndex = musicPlayViewModel.getPlayList().getCurrentIndex();
-
-                    // 从播放列表中删除歌曲
-                    playList.removeMusicAt(position);
-
-                    // 如果删除的是当前播放的歌曲，更新播放位置
-                    if (currentIndex == position) {
-                        if (playList.size() > 0) {
-                            musicPlayViewModel.setCurrentMusicIndex(Math.min(currentIndex, playList.size() - 1));
-                        } else {
-                            musicPlayViewModel.stopPlayback(); // 列表为空时停止播放
-                        }
-                    } else if (currentIndex > position) {
-                        // 更新当前索引（如果删除的歌曲在当前播放歌曲之前）
-                        musicPlayViewModel.setCurrentMusicIndex(currentIndex - 1);
-                    }
+                if (musicPlayViewModel.getPlayList() != null) {
+                    // 调用 ViewModel 中的删除方法，并让它自动处理播放逻辑
+                    musicPlayViewModel.removeMusicAtAndPlayNext(position);
 
                     // 更新适配器
                     updateAdapter();
@@ -110,9 +95,18 @@ public class PlaylistBottomSheetFragment extends BottomSheetDialogFragment {
         PlayList playList = musicPlayViewModel.getPlayList();
         int currentIndex = musicPlayViewModel.getPlayList().getCurrentIndex();
 
+        // 打印 PlayList 和当前音乐索引
+        Log.d(TAG, "updateAdapter called");
+        Log.d(TAG, "Current PlayList: " + (playList != null ? playList.toString() : "null"));
+        Log.d(TAG, "Current Index: " + currentIndex);
+
         if (playList != null) {
+            Log.d(TAG, "PlayList is not null, setting data to adapter");
+            // 打印播放列表的大小
+            Log.d(TAG, "PlayList size: " + playList.size());
             adapter.setData(playList, currentIndex);
         } else {
+            Log.d(TAG, "PlayList is null, clearing adapter data");
             adapter.clearData();
         }
     }

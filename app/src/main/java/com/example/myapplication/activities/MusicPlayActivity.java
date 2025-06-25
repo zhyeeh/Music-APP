@@ -40,7 +40,6 @@ public class MusicPlayActivity extends AppCompatActivity {
     private SeekBar sbProgress;
     private Handler handler = new Handler();
     private boolean isDraggingSeekBar = false;
-    private MusicPlayer musicPlayer;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,7 +48,8 @@ public class MusicPlayActivity extends AppCompatActivity {
         // 初始化ViewModel
         viewModel = MusicPlayViewModel.getInstance();;
 
-
+        // 获取 Intent 中的额外信息，查看是否继续播放当前音乐
+        boolean continuePlay = getIntent().getBooleanExtra("continuePlay", false);  // 默认值为 false
 
         // 初始化视图
         initViews();
@@ -69,7 +69,14 @@ public class MusicPlayActivity extends AppCompatActivity {
         // 初始化收藏状态
         initializeFavoriteStatus();
 
-        viewModel.startMusic();
+        // 直接调用 togglePlayPause() 来恢复播放
+        if (continuePlay) {
+            // 确保恢复播放而不是重新播放
+            viewModel.resumeMusic();  // 继续播放
+        }
+        else{
+            viewModel.playCurrentMusic();
+        }
     }
 
 
@@ -120,14 +127,14 @@ public class MusicPlayActivity extends AppCompatActivity {
         // 观察循环模式变化
         viewModel.getLoopModeLiveData().observe(this, loopMode -> {
             switch (loopMode) {
-                case MusicPlayViewModel.NORMAL:
+                case MusicPlayViewModel.REPEAT_ALL:
                     btnLoopMode.setImageResource(R.drawable.ic_constant);  // 顺序播放图标
                     break;
-                case MusicPlayViewModel.REPEAT_ALL:
-                    btnLoopMode.setImageResource(R.drawable.ic_random);     // 全部循环图标
-                    break;
                 case MusicPlayViewModel.REPEAT_ONE:
-                    btnLoopMode.setImageResource(R.drawable.ic_single);     // 单曲循环图标
+                    btnLoopMode.setImageResource(R.drawable.ic_single);     // 全部循环图标
+                    break;
+                case MusicPlayViewModel.SHUFFLE:
+                    btnLoopMode.setImageResource(R.drawable.ic_random);     // 单曲循环图标
                     break;
             }
         });

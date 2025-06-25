@@ -334,6 +334,8 @@ public class HomeActivity extends AppCompatActivity {
         // 设置悬浮框的点击事件，点击时跳转到 MusicPlayActivity
         bottomFloatBar.setOnClickListener(v -> {
             Intent intent = new Intent(this, MusicPlayActivity.class);
+            // 添加一个额外的标志位，指示是否继续播放当前音乐
+            intent.putExtra("continuePlay", true);  // 默认继续播放
             startActivity(intent);
         });
 
