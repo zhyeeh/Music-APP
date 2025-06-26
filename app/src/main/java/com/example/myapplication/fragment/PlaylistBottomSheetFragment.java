@@ -6,6 +6,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -28,6 +29,7 @@ public class PlaylistBottomSheetFragment extends BottomSheetDialogFragment {
     private MusicPlayViewModel musicPlayViewModel;
     private TextView emptyView;
     private TextView titleView; // 新增标题视图引用
+    private ImageView playModeImageView; // 用于切换播放模式的图标
 
     public PlaylistBottomSheetFragment() {
         // Required empty public constructor
@@ -42,20 +44,21 @@ public class PlaylistBottomSheetFragment extends BottomSheetDialogFragment {
         recyclerView = view.findViewById(R.id.recycler_view_playlist);
         emptyView = view.findViewById(R.id.empty_view);
         titleView = view.findViewById(R.id.text_title); // 初始化标题视图
+        playModeImageView = view.findViewById(R.id.iv_play_mode); // 获取播放模式图标
 
         // 设置RecyclerView布局管理器
         recyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerView.setHasFixedSize(true);
 
         // 获取ViewModel实例
-        musicPlayViewModel = new ViewModelProvider(requireActivity()).get(MusicPlayViewModel.class);
+        musicPlayViewModel = MusicPlayViewModel.getInstance();;
 
         // 初始化适配器
         adapter = new PlaylistAdapter(new PlaylistAdapter.OnItemClickListener() {
             @Override
             public void onItemClick(int position) {
                 musicPlayViewModel.setCurrentMusicIndex(position);
-                dismiss(); // 选择歌曲后关闭底部菜单
+                dismiss(); // 关闭底部菜单
             }
 
             @Override
@@ -83,11 +86,27 @@ public class PlaylistBottomSheetFragment extends BottomSheetDialogFragment {
         musicPlayViewModel.getCurrentMusicIndexLiveData().observe(getViewLifecycleOwner(), index -> {
             updateAdapter();
         });
-
+        // 观察循环模式变化
+        musicPlayViewModel.getLoopModeLiveData().observe(this, loopMode -> {
+            switch (loopMode) {
+                case MusicPlayViewModel.REPEAT_ALL:
+                    playModeImageView.setImageResource(R.drawable.ic_constant);  // 顺序播放图标
+                    break;
+                case MusicPlayViewModel.REPEAT_ONE:
+                    playModeImageView.setImageResource(R.drawable.ic_single);     // 全部循环图标
+                    break;
+                case MusicPlayViewModel.SHUFFLE:
+                    playModeImageView.setImageResource(R.drawable.ic_random);     // 单曲循环图标
+                    break;
+            }
+        });
         // 初始化空状态和标题计数
         updateEmptyViewVisibility();
         updateTitleWithCount();
-
+        // 设置播放模式点击切换
+        playModeImageView.setOnClickListener(v -> {
+            musicPlayViewModel.toggleLoopMode(); // 切换播放模式
+        });
         return view;
     }
 
@@ -128,4 +147,6 @@ public class PlaylistBottomSheetFragment extends BottomSheetDialogFragment {
         int count = playList != null ? playList.size() : 0;
         titleView.setText(getString(R.string.playlist_title_with_count, count));
     }
+
+
 }

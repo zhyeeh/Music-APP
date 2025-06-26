@@ -76,6 +76,7 @@ public class MusicPlayViewModel extends ViewModel {
 
     /* ====================== 播放列表相关 ====================== */
     public LiveData<PlayList> getPlayListLiveData() {
+
         return playListLiveData;
     }
 
@@ -91,10 +92,19 @@ public class MusicPlayViewModel extends ViewModel {
     public void setCurrentMusicIndex(int index) {
         if (isValidIndex(index)) {
             currentMusicIndexLiveData.setValue(index);
+            // 同步更新 PlayList 中的 currentIndex
+            PlayList playList = getPlayList();
+            if (playList != null) {
+                playList.setCurrentIndex(index);
+                playListLiveData.setValue(playList);  // 更新 playListLiveData
+            }
+            Log.d(TAG, "Current music index set to: " + currentMusicIndexLiveData.getValue());  // 打印当前更新后的索引
+            Log.d(TAG, "Current music index set to: " +playListLiveData.getValue().getCurrentIndex());  // 打印当前更新后的索引
             playCurrentMusic(); // 切换索引后自动播放
         } else {
             Log.w(TAG, "Invalid music index: " + index + ", list size: " + (getPlayList() != null ? getPlayList().size() : 0));
         }
+        updatePlaylistEmptyStatus();
     }
 
     public void setBackgroundColor(int color) {
@@ -307,9 +317,6 @@ public class MusicPlayViewModel extends ViewModel {
             return;
         }
 
-        // 删除当前音乐
-        playList.removeMusicAt(currentIndex);
-        playListLiveData.setValue(playList); // 更新播放列表
 
         // 根据当前播放模式选择下一首
         int newIndex = -1;

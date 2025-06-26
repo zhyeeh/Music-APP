@@ -1,18 +1,18 @@
 package com.example.myapplication.models;
 
 import android.graphics.Color;
+import android.util.Log;
+
 import java.util.ArrayList;
 import java.util.List;
 
 // 播放列表类，设计成单例模式
 public class PlayList {
-
+    private static final String TAG = "PlayList";
     private static PlayList instance;
     private List<MusicInfo> musicList;
     private int currentIndex = 0; // 当前播放的音乐索引
-    private int currentPosition = 0; // 当前播放进度（毫秒）
-    private boolean isPlaying = false; // 播放状态
-    private int backgroundColor = Color.BLACK; // 背景颜色
+
 
     // 私有构造函数
     private PlayList() {
@@ -32,36 +32,6 @@ public class PlayList {
         return musicList;
     }
 
-    // 获取当前播放进度
-    public int getCurrentPosition() {
-        return currentPosition;
-    }
-
-    // 设置播放进度
-    public void setCurrentPosition(int position) {
-        this.currentPosition = position;
-    }
-
-    // 获取播放状态
-    public boolean getIsPlaying() {
-        return isPlaying;
-    }
-
-    // 设置播放状态
-    public void setIsPlaying(boolean isPlaying) {
-        this.isPlaying = isPlaying;
-    }
-
-    // 获取背景颜色
-    public int getBackgroundColor() {
-        return backgroundColor;
-    }
-
-    // 设置背景颜色
-    public void setBackgroundColor(int color) {
-        this.backgroundColor = color;
-    }
-
     // 获取播放列表大小
     public int size() {
         return musicList.size();
@@ -76,14 +46,25 @@ public class PlayList {
 
     // 在当前位置插入音乐
     public void insertMusicAtCurrentPosition(MusicInfo musicInfo) {
-        if (!musicList.contains(musicInfo)) {
+        if (musicList.contains(musicInfo)) {
+            // 如果音乐已经存在，将索引更新为该音乐所在的位置
+            currentIndex = musicList.indexOf(musicInfo);
+            Log.d(TAG, "Music already exists. Updated currentIndex to: " + currentIndex);
+        } else {
+            // 如果音乐不存在，则在当前播放位置插入
             if (currentIndex >= 0 && currentIndex < musicList.size()) {
                 musicList.add(currentIndex, musicInfo);
+                Log.d(TAG, "Inserted music at current position: " + currentIndex);
             } else {
-                musicList.add(musicInfo); // 如果索引无效，则添加到尾部
+                // 如果索引无效，则添加到尾部
+                musicList.add(musicInfo);
+                Log.d(TAG, "Inserted music at the end of the list");
             }
         }
+        // 更新 PlayList
+        //playListLiveData.setValue(this);
     }
+
 
     // 删除指定位置的音乐
     public void removeMusicAt(int index) {
@@ -164,13 +145,8 @@ public class PlayList {
     public void clear() {
         musicList.clear();
         currentIndex = 0;
-        currentPosition = 0;
-        isPlaying = false;
+
     }
 
-    // 更新当前播放状态并设置播放进度
-    public void updatePlayingState(boolean isPlaying, int position) {
-        this.isPlaying = isPlaying;
-        this.currentPosition = position;
-    }
+
 }

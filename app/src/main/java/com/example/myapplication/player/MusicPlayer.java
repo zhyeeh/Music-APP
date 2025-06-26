@@ -18,6 +18,7 @@ public class MusicPlayer {
     private static int currentPosition = 0;  // 当前播放进度
     private Handler progressHandler = new Handler();
     private AudioManager audioManager;  // 用于获取和控制音量
+    private static MusicPlayer instance;  // 单例实例
     // 新增接口，用于回调音乐准备完成事件
     public interface OnMusicPreparedListener {
         void onPrepared(int duration);
@@ -46,7 +47,13 @@ public class MusicPlayer {
             }
         });
     }
-
+    // 获取单例实例
+    public static synchronized MusicPlayer getInstance(Context context) {
+        if (instance == null) {
+            instance = new MusicPlayer(context.getApplicationContext());  // 使用应用上下文，避免内存泄漏
+        }
+        return instance;
+    }
 
     // 播放音乐
     public void playMusic(String musicUrl) {

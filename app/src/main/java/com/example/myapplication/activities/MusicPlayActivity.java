@@ -47,7 +47,10 @@ public class MusicPlayActivity extends AppCompatActivity {
         setContentView(R.layout.activity_music_play);
         // 初始化ViewModel
         viewModel = MusicPlayViewModel.getInstance();;
-
+        // 手动初始化 MusicPlayer 实例
+        MusicPlayer musicPlayer = MusicPlayer.getInstance(getApplicationContext());
+        // 初始化 ViewModel 中的 MusicPlayer
+        viewModel.initMusicPlayer(musicPlayer);
         // 获取 Intent 中的额外信息，查看是否继续播放当前音乐
         boolean continuePlay = getIntent().getBooleanExtra("continuePlay", false);  // 默认值为 false
 
@@ -178,6 +181,13 @@ public class MusicPlayActivity extends AppCompatActivity {
 
             }
         });
+//        // 观察播放列表是否为空
+//        viewModel.getIsPlaylistEmptyLiveData().observe(this, isEmpty -> {
+//            if (isEmpty) {
+//                Log.d(TAG, "播放列表为空，结束当前活动");
+//                finish();  // 如果播放列表为空，结束 Activity
+//            }
+//        });
     }
 
     private void setButtonListeners() {

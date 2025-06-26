@@ -72,10 +72,6 @@ public class HomeActivity extends AppCompatActivity {
 
         musicHomeViewModel = new ViewModelProvider(this).get(MusicHomeViewModel.class);
         musicPlayViewModel = MusicPlayViewModel.getInstance();
-        // 手动初始化 MusicPlayer 实例
-        MusicPlayer musicPlayer = new MusicPlayer(this);
-        // 初始化 ViewModel 中的 MusicPlayer
-        musicPlayViewModel.initMusicPlayer(musicPlayer);
 
         // 设置刷新监听器
         swipeRefreshLayout.setOnRefreshListener(() -> {

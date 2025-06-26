@@ -10,6 +10,7 @@ import com.example.myapplication.models.MusicInfo;
 import com.example.myapplication.models.PlayList;
 import com.example.myapplication.repository.MusicHomeRepository;
 import android.app.Application;
+import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -182,8 +183,19 @@ public class MusicHomeViewModel extends AndroidViewModel {
 
     // 向播放列表的当前位置插入音乐
     public void insertMusicAtCurrentPosition(MusicInfo musicInfo) {
+        // 插入音乐到播放列表的当前位置
         PlayList.getInstance().insertMusicAtCurrentPosition(musicInfo);
-        playListLiveData.setValue(PlayList.getInstance().getMusicList());
+
+        // 获取当前 PlayList 和 currentIndex
+        PlayList playList = PlayList.getInstance();
+        int currentIndex = playList.getCurrentIndex(); // 获取当前播放索引
+
+        // 打印日志：打印当前 PlayList 和 currentIndex
+        Log.d(TAG, "Inserted music at current position. PlayList size: " + playList.size());
+        Log.d(TAG, "Current Index after insertion: " + currentIndex);
+
+        // 更新 PlayList 数据
+        playListLiveData.setValue(playList.getMusicList());
     }
 
 }
