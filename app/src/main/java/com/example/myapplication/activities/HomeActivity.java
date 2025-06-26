@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.util.Log;
 import android.view.View;
-import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.SeekBar;
@@ -28,7 +27,7 @@ import com.example.myapplication.adapter.HorizontalCardAdapter;
 import com.example.myapplication.adapter.ImageBannerAdapter;
 import com.example.myapplication.adapter.OneColumnBannerAdapter;
 import com.example.myapplication.adapter.TwoColumnAdapter;
-import com.example.myapplication.fragment.PlaylistBottomSheetFragment;
+import com.example.myapplication.fragment.PlaylistFragment;
 import com.example.myapplication.models.MusicHomePageResponse;
 import com.example.myapplication.models.MusicInfo;
 import com.example.myapplication.models.PlayList;
@@ -69,9 +68,13 @@ public class HomeActivity extends AppCompatActivity {
         oneColumnBanner = findViewById(R.id.one_column_banner);
         twoColumnsRecyclerView = findViewById(R.id.two_columns_recyclerView);
 
+        MusicPlayer musicPlayer = MusicPlayer.getInstance(getApplicationContext());
+
 
         musicHomeViewModel = new ViewModelProvider(this).get(MusicHomeViewModel.class);
         musicPlayViewModel = MusicPlayViewModel.getInstance();
+        // 初始化 ViewModel 中的 MusicPlayer
+        musicPlayViewModel.initMusicPlayer(musicPlayer);
 
         // 设置刷新监听器
         swipeRefreshLayout.setOnRefreshListener(() -> {
@@ -247,7 +250,7 @@ public class HomeActivity extends AppCompatActivity {
         });
 
         // 监听当前音乐变化
-        musicPlayViewModel.getCurrentMusicIndexLiveData().observe(this, index -> {
+        musicPlayViewModel.getPlayListLiveData().observe(this, index -> {
             MusicInfo currentMusic = musicPlayViewModel.getCurrentMusic();
             if (currentMusic != null) {
                 bottomFloatBar.setVisibility(View.VISIBLE);  // 显示悬浮框
@@ -257,6 +260,15 @@ public class HomeActivity extends AppCompatActivity {
                         .load(currentMusic.getCoverUrl())
                         .into(musicImage);
             } else {
+                bottomFloatBar.setVisibility(View.GONE);  // 隐藏悬浮框
+                return;
+            }
+        });
+
+        // 观察播放列表数据变化
+        musicPlayViewModel.getPlayListLiveData().observe(this, playList -> {
+
+            if (playList.size() == 0) {
                 bottomFloatBar.setVisibility(View.GONE);  // 隐藏悬浮框
                 return;
             }
@@ -293,7 +305,7 @@ public class HomeActivity extends AppCompatActivity {
             // 检查播放列表是否为空，可以根据需要添加逻辑
             if (playList.size() > 0) {
                 // 创建并显示 BottomSheet
-                PlaylistBottomSheetFragment playlistBottomSheet = new PlaylistBottomSheetFragment();
+                PlaylistFragment playlistBottomSheet = new PlaylistFragment();
                 playlistBottomSheet.show(getSupportFragmentManager(), playlistBottomSheet.getTag());
             } else {
                 // 如果播放列表为空，提示用户

@@ -14,6 +14,8 @@ public class MusicPlayer {
     private static MediaPlayer mediaPlayer;
     private Context context;
     private static boolean isPlaying = false;  // 用来表示播放器是否正在播放
+
+    private static boolean isStarting = false;  // 用来表示播放器是否正在播放
     private boolean isLooping = false;  // 是否循环播放
     private static int currentPosition = 0;  // 当前播放进度
     private Handler progressHandler = new Handler();
@@ -24,13 +26,21 @@ public class MusicPlayer {
         void onPrepared(int duration);
     }
 
+    // 新增接口，用于回调音乐播放完成事件
+    public interface OnMusicCompletionListener {
+        void onCompletion();
+    }
 
 
     private OnMusicPreparedListener onMusicPreparedListener;
+    private OnMusicCompletionListener onMusicCompletionListener;
+
     public void setOnMusicPreparedListener(OnMusicPreparedListener listener) {
         this.onMusicPreparedListener = listener;
     }
-
+    public void setOnMusicCompletionListener(OnMusicCompletionListener listener) {
+        this.onMusicCompletionListener = listener;
+    }
     public MusicPlayer(Context context) {
         this.context = context.getApplicationContext();
         mediaPlayer = new MediaPlayer();
@@ -38,13 +48,21 @@ public class MusicPlayer {
 
         // 设置完成监听器来支持循环播放
         mediaPlayer.setOnCompletionListener(mp -> {
-            if (isLooping) {
-                // 如果开启了循环播放，重新播放当前歌曲
-                mediaPlayer.seekTo(0);
-                mediaPlayer.start();
-            } else {
-                stopMusic();  // 否则停止播放
+
+            if (isPlaying) { // 检查是否正在播放
+                if (isLooping) {
+                    // 如果开启了循环播放，重新播放当前歌曲
+                    mediaPlayer.seekTo(0);
+                    mediaPlayer.start();
+                } else {
+                    stopMusic();  // 否则停止播放
+                    // 触发音乐播放完成回调
+                    if (onMusicCompletionListener != null) {
+                        onMusicCompletionListener.onCompletion();
+                    }
+                }
             }
+
         });
     }
     // 获取单例实例
@@ -58,8 +76,9 @@ public class MusicPlayer {
     // 播放音乐
     public void playMusic(String musicUrl) {
         try {
-            if (mediaPlayer.isPlaying()) {
+            if (isPlaying) {
                 mediaPlayer.stop();
+                isPlaying = false;
             }
             mediaPlayer.reset();
             mediaPlayer.setDataSource(musicUrl);
@@ -106,7 +125,7 @@ public class MusicPlayer {
 
     // 停止播放
     public static void stopMusic() {
-        if (mediaPlayer.isPlaying()) {
+        if (isPlaying) {
             mediaPlayer.stop();
             isPlaying = false;  // 设置为停止
             currentPosition = 0;

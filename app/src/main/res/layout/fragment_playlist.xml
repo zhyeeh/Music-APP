@@ -3,7 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    tools:context=".fragment.PlaylistBottomSheetFragment">
+    tools:context=".fragment.PlaylistFragment">
 
     <!-- 播放列表标题 -->
     <TextView
@@ -12,20 +12,19 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
         android:layout_marginTop="20dp"
-        android:text="播放列表"
+        android:text="当前播放"
         android:textColor="#000000"
-        android:textSize="18sp"
+        android:textSize="14sp"
         android:textStyle="bold" />
 
     <!-- 更换播放模式图标 -->
     <ImageView
         android:id="@+id/iv_play_mode"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="95dp"
+        android:layout_height="24dp"
         android:layout_below="@id/text_title"
         android:layout_marginStart="20dp"
         android:layout_marginTop="10dp"
-        android:background="@android:color/holo_green_light"
         android:src="@drawable/ic_constant" />
 
     <!-- 播放列表为空时显示的视图 -->

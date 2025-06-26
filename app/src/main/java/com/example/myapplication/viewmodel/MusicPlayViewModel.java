@@ -29,12 +29,12 @@ public class MusicPlayViewModel extends ViewModel {
     private final MutableLiveData<Integer> loopModeLiveData;
 
     private final MutableLiveData<PlayList> playListLiveData;
-    private final MutableLiveData<Integer> currentMusicIndexLiveData;
+    //private final MutableLiveData<Integer> currentMusicIndexLiveData;
     private final MutableLiveData<Boolean> isPlayingLiveData;
     private final MutableLiveData<Integer> currentPositionLiveData;
     private final MutableLiveData<Integer> durationLiveData;
     private final MutableLiveData<Integer> backgroundcolorLiveData;
-    private final MutableLiveData<Boolean> isPlaylistEmptyLiveData;
+    //private final MutableLiveData<Boolean> isPlaylistEmptyLiveData;
 
     private MusicPlayer musicPlayer;
     // 单例实例
@@ -43,16 +43,16 @@ public class MusicPlayViewModel extends ViewModel {
     public MusicPlayViewModel() {
         // 初始化LiveData，直接关联PlayList单例
         playListLiveData = new MutableLiveData<>(PlayList.getInstance());
-        currentMusicIndexLiveData = new MutableLiveData<>(DEFAULT_INDEX);
+        //currentMusicIndexLiveData = new MutableLiveData<>(DEFAULT_INDEX);
         isPlayingLiveData = new MutableLiveData<>(false);
         currentPositionLiveData = new MutableLiveData<>(DEFAULT_INDEX);
         durationLiveData = new MutableLiveData<>(DEFAULT_DURATION);
         loopModeLiveData = new MutableLiveData<>(REPEAT_ALL); // 默认循环播放
         backgroundcolorLiveData = new MutableLiveData<>(Color.BLACK);
-        isPlaylistEmptyLiveData = new MutableLiveData<>(true);
+        // = new MutableLiveData<>(true);
 
         // 初始化播放列表状态
-        updatePlaylistEmptyStatus();
+        //updatePlaylistEmptyStatus();
     }
 
     // 单例方法
@@ -72,6 +72,8 @@ public class MusicPlayViewModel extends ViewModel {
             Log.d(TAG, "Music prepared, duration: " + duration);
             durationLiveData.setValue(duration);
         });
+        // 设置音乐播放完成监听器
+        musicPlayer.setOnMusicCompletionListener(this::playNext);
     }
 
     /* ====================== 播放列表相关 ====================== */
@@ -85,26 +87,26 @@ public class MusicPlayViewModel extends ViewModel {
     }
 
     /* ====================== 播放状态相关 ====================== */
-    public LiveData<Integer> getCurrentMusicIndexLiveData() {
-        return currentMusicIndexLiveData;
-    }
+//    public LiveData<Integer> getCurrentMusicIndexLiveData() {
+//        return currentMusicIndexLiveData;
+//    }
 
     public void setCurrentMusicIndex(int index) {
         if (isValidIndex(index)) {
-            currentMusicIndexLiveData.setValue(index);
+            //currentMusicIndexLiveData.setValue(index);
             // 同步更新 PlayList 中的 currentIndex
             PlayList playList = getPlayList();
             if (playList != null) {
                 playList.setCurrentIndex(index);
                 playListLiveData.setValue(playList);  // 更新 playListLiveData
             }
-            Log.d(TAG, "Current music index set to: " + currentMusicIndexLiveData.getValue());  // 打印当前更新后的索引
+            //Log.d(TAG, "Current music index set to: " + currentMusicIndexLiveData.getValue());  // 打印当前更新后的索引
             Log.d(TAG, "Current music index set to: " +playListLiveData.getValue().getCurrentIndex());  // 打印当前更新后的索引
             playCurrentMusic(); // 切换索引后自动播放
         } else {
             Log.w(TAG, "Invalid music index: " + index + ", list size: " + (getPlayList() != null ? getPlayList().size() : 0));
         }
-        updatePlaylistEmptyStatus();
+        //updatePlaylistEmptyStatus();
     }
 
     public void setBackgroundColor(int color) {
@@ -112,10 +114,14 @@ public class MusicPlayViewModel extends ViewModel {
     }
 
     public MusicInfo getCurrentMusic() {
-        PlayList list = getPlayList();
-        Integer index = currentMusicIndexLiveData.getValue();
-        return list != null && index != null ? list.getMusicAtIndex(index) : null;
+
+        return getPlayListLiveData().getValue().getCurrentMusic();
     }
+//    public MusicInfo getCurrentMusic() {
+//        PlayList list = getPlayList();
+//        Integer index = currentMusicIndexLiveData.getValue();
+//        return list != null && index != null ? list.getMusicAtIndex(index) : null;
+//    }
 
     private boolean isValidIndex(int index) {
         PlayList list = getPlayList();
@@ -165,7 +171,7 @@ public class MusicPlayViewModel extends ViewModel {
     }
 
     public void playCurrentMusic() {
-        if (musicPlayer == null || !isValidIndex(currentMusicIndexLiveData.getValue())) {
+        if (musicPlayer == null || !isValidIndex(playListLiveData.getValue().getCurrentIndex())) {
             Log.e(TAG, "Cannot play current music. Player or index is invalid.");
             return;
         }
@@ -181,7 +187,7 @@ public class MusicPlayViewModel extends ViewModel {
 
     /* ====================== 播放模式相关 ====================== */
     public void playNext() {
-        if (!isValidIndex(currentMusicIndexLiveData.getValue())) {
+        if (!isValidIndex(playListLiveData.getValue().getCurrentIndex())) {
             return;
         }
 
@@ -195,16 +201,16 @@ public class MusicPlayViewModel extends ViewModel {
 
         switch (currentMode) {
             case REPEAT_ALL:
-                newIndex = (currentMusicIndexLiveData.getValue() + 1) % list.size();
+                newIndex = (playListLiveData.getValue().getCurrentIndex() + 1) % list.size();
                 break;
             case REPEAT_ONE:
-                newIndex = currentMusicIndexLiveData.getValue();  // 单曲循环，当前音乐不变
+                newIndex = playListLiveData.getValue().getCurrentIndex();  // 单曲循环，当前音乐不变
                 break;
             case SHUFFLE:
                 // 随机播放逻辑
                 int size = list.size();
                 if (size > 1) {
-                    int current = currentMusicIndexLiveData.getValue();
+                    int current = playListLiveData.getValue().getCurrentIndex();
                     do {
                         newIndex = (int) (Math.random() * size);
                     } while (newIndex == current); // 确保不重复选择同一首歌
@@ -213,7 +219,7 @@ public class MusicPlayViewModel extends ViewModel {
                 }
                 break;
             default:
-                newIndex = currentMusicIndexLiveData.getValue() + 1;
+                newIndex = playListLiveData.getValue().getCurrentIndex() + 1;
                 if (newIndex >= list.size()) {
                     stopPlayback();
                     return;
@@ -226,7 +232,7 @@ public class MusicPlayViewModel extends ViewModel {
     }
 
     public void playPrevious() {
-        if (!isValidIndex(currentMusicIndexLiveData.getValue())) {
+        if (!isValidIndex(playListLiveData.getValue().getCurrentIndex())) {
             return;
         }
 
@@ -241,14 +247,14 @@ public class MusicPlayViewModel extends ViewModel {
 
         switch (currentMode) {
             case REPEAT_ALL:
-                newIndex = (currentMusicIndexLiveData.getValue() - 1 + size) % size;
+                newIndex = (playListLiveData.getValue().getCurrentIndex() - 1 + size) % size;
                 break;
             case REPEAT_ONE:
-                newIndex = currentMusicIndexLiveData.getValue();  // 单曲循环，当前音乐不变
+                newIndex = playListLiveData.getValue().getCurrentIndex();  // 单曲循环，当前音乐不变
                 break;
             case SHUFFLE:
                 if (size > 1) {
-                    int current = currentMusicIndexLiveData.getValue();
+                    int current = playListLiveData.getValue().getCurrentIndex();
                     do {
                         newIndex = (int) (Math.random() * size);
                     } while (newIndex == current); // 确保不重复选择同一首歌
@@ -257,7 +263,7 @@ public class MusicPlayViewModel extends ViewModel {
                 }
                 break;
             default:
-                newIndex = currentMusicIndexLiveData.getValue() - 1;
+                newIndex = playListLiveData.getValue().getCurrentIndex() - 1;
                 if (newIndex < 0) {
                     stopPlayback();
                     return;
@@ -276,7 +282,7 @@ public class MusicPlayViewModel extends ViewModel {
      */
     public void removeMusicAtAndPlayNext(int position) {
         PlayList playList = getPlayList();
-        Integer currentIndex = currentMusicIndexLiveData.getValue();
+        Integer currentIndex = playListLiveData.getValue().getCurrentIndex();
 
         if (playList == null || currentIndex == null || position < 0 || position >= playList.size()) {
             Log.e(TAG, "Invalid position or empty playlist.");
@@ -302,7 +308,7 @@ public class MusicPlayViewModel extends ViewModel {
         }
 
         // 更新播放列表状态（是否为空）
-        updatePlaylistEmptyStatus();
+        //updatePlaylistEmptyStatus();
     }
 
     /**
@@ -310,7 +316,7 @@ public class MusicPlayViewModel extends ViewModel {
      */
     private void removeCurrentAndPlayNext() {
         PlayList playList = getPlayList();
-        Integer currentIndex = currentMusicIndexLiveData.getValue();
+        Integer currentIndex = playListLiveData.getValue().getCurrentIndex();
 
         if (playList == null || currentIndex == null || playList.size() == 0) {
             Log.e(TAG, "Cannot remove music. Playlist is empty or invalid.");
@@ -350,7 +356,7 @@ public class MusicPlayViewModel extends ViewModel {
 
     public void stopPlayback() {
         if (musicPlayer != null) {
-            musicPlayer.stopMusic();
+            MusicPlayer.stopMusic();
             isPlayingLiveData.setValue(false);
             currentPositionLiveData.setValue(0);
             Log.d(TAG, "Music playback stopped.");
@@ -387,9 +393,6 @@ public class MusicPlayViewModel extends ViewModel {
         return backgroundcolorLiveData;
     }
 
-    public LiveData<Boolean> getIsPlaylistEmptyLiveData() {
-        return isPlaylistEmptyLiveData;
-    }
 
     @Override
     protected void onCleared() {
@@ -423,10 +426,5 @@ public class MusicPlayViewModel extends ViewModel {
         Log.d(TAG, "Loop mode changed to: " + newMode);
     }
 
-    private void updatePlaylistEmptyStatus() {
-        PlayList list = getPlayList();
-        boolean isEmpty = list == null || list.size() == 0;
-        isPlaylistEmptyLiveData.setValue(isEmpty);
-        Log.d(TAG, "Playlist empty status updated: " + isEmpty);
-    }
+
 }

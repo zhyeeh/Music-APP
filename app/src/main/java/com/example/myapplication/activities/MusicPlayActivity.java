@@ -2,7 +2,6 @@ package com.example.myapplication.activities;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.os.Handler;
@@ -11,26 +10,20 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.SeekBar;
 import android.widget.TextView;
-import android.content.SharedPreferences;
 import android.animation.ObjectAnimator;
 import android.animation.AnimatorSet;
 import android.widget.Toast;
 
 import com.example.myapplication.adapter.MusicFragmentAdapter;
-import com.example.myapplication.fragment.PlaylistBottomSheetFragment;
+import com.example.myapplication.fragment.PlaylistFragment;
 import com.example.myapplication.models.MusicInfo;
 import com.example.myapplication.models.PlayList;
 import com.example.myapplication.player.MusicPlayer;
 import com.example.myapplication.R;
 
-import androidx.lifecycle.ViewModelProvider;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.myapplication.viewmodel.MusicPlayViewModel;
-import com.google.android.material.tabs.TabLayout;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class MusicPlayActivity extends AppCompatActivity {
     private static final String TAG = "MusicPlayActivity";
@@ -45,12 +38,13 @@ public class MusicPlayActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_music_play);
+        // 添加页面过渡动画，从底部向上滑入
+        overridePendingTransition(R.anim.slide_in_up, R.anim.no_animation);  // 设置进入动画和退出动画
+
         // 初始化ViewModel
         viewModel = MusicPlayViewModel.getInstance();;
-        // 手动初始化 MusicPlayer 实例
-        MusicPlayer musicPlayer = MusicPlayer.getInstance(getApplicationContext());
-        // 初始化 ViewModel 中的 MusicPlayer
-        viewModel.initMusicPlayer(musicPlayer);
+
+
         // 获取 Intent 中的额外信息，查看是否继续播放当前音乐
         boolean continuePlay = getIntent().getBooleanExtra("continuePlay", false);  // 默认值为 false
 
@@ -142,12 +136,11 @@ public class MusicPlayActivity extends AppCompatActivity {
             }
         });
         // 观察当前音乐变化
-        viewModel.getCurrentMusicIndexLiveData().observe(this, index -> {
+        viewModel.getPlayListLiveData().observe(this, index -> {
             MusicInfo currentMusic = viewModel.getCurrentMusic();
             if (currentMusic != null) {
                 tvMusicName.setText(currentMusic.getMusicName());
                 tvAuthor.setText(currentMusic.getAuthor());
-                // 可在此处添加专辑封面更新逻辑
             } else {
                 // 处理无音乐的情况（如播放列表为空）
                 tvMusicName.setText("无音乐播放");
@@ -181,6 +174,13 @@ public class MusicPlayActivity extends AppCompatActivity {
 
             }
         });
+        // 观察播放列表数据变化
+        viewModel.getPlayListLiveData().observe(this, playList -> {
+
+            if (playList.size() == 0) {
+                finish();
+            }
+        });
 //        // 观察播放列表是否为空
 //        viewModel.getIsPlaylistEmptyLiveData().observe(this, isEmpty -> {
 //            if (isEmpty) {
@@ -194,6 +194,7 @@ public class MusicPlayActivity extends AppCompatActivity {
         btnClose.setOnClickListener(v -> {
             viewModel.getIsPlayingLiveData().observe(this, isPlaying -> {
                 finish();
+                overridePendingTransition(R.anim.no_animation, R.anim.slide_out_down);  // 结束动画
             });
         });
 
@@ -233,7 +234,7 @@ public class MusicPlayActivity extends AppCompatActivity {
             // 检查播放列表是否为空，可以根据需要添加逻辑
             if (playList.size() > 0) {
                 // 创建并显示 BottomSheet
-                PlaylistBottomSheetFragment playlistBottomSheet = new PlaylistBottomSheetFragment();
+                PlaylistFragment playlistBottomSheet = new PlaylistFragment();
                 playlistBottomSheet.show(getSupportFragmentManager(), playlistBottomSheet.getTag());
             } else {
                 // 如果播放列表为空，提示用户

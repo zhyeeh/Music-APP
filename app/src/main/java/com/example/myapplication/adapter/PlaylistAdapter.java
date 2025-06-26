@@ -46,20 +46,28 @@ public class PlaylistAdapter extends RecyclerView.Adapter<PlaylistAdapter.ViewHo
         if (position == currentPlayingPosition) {
             holder.itemView.setBackgroundColor(ContextCompat.getColor(
                     holder.itemView.getContext(),
-                    R.color.blue
+                    R.color.gray
             ));
             holder.musicTitle.setTextColor(ContextCompat.getColor(
                     holder.itemView.getContext(),
-                    R.color.primary
+                    R.color.blue
+            ));
+            holder.musicAuthor.setTextColor(ContextCompat.getColor(
+                    holder.itemView.getContext(),
+                    R.color.blue
             ));
         } else {
             holder.itemView.setBackgroundColor(ContextCompat.getColor(
                     holder.itemView.getContext(),
-                    R.color.transparent
+                    R.color.white
             ));
             holder.musicTitle.setTextColor(ContextCompat.getColor(
                     holder.itemView.getContext(),
-                    R.color.text_primary
+                    R.color.black
+            ));
+            holder.musicAuthor.setTextColor(ContextCompat.getColor(
+                    holder.itemView.getContext(),
+                    R.color.black
             ));
         }
 

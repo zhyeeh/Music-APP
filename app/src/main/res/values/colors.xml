@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- 基础颜色 -->
-    <color name="blue">#1E88E5</color>              <!-- 蓝色，示例值，可根据需求调整 -->
+    <color name="gray">#AAADAD</color>
 
     <!-- 主色调（通常用于品牌标识） -->
-    <color name="primary">#3F51B5</color>          <!-- 靛蓝色，Android默认主色调，可自定义 -->
+    <color name="blue">#3126c5</color>          <!-- 靛蓝色，Android默认主色调，可自定义 -->
 
     <!-- 透明色 -->
     <color name="transparent">@android:color/transparent</color>

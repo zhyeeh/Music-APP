@@ -75,8 +75,9 @@ public class ImageFragment extends Fragment {
      */
     private void setupObservers() {
         // 观察当前音乐变化，更新封面
-        viewModel.getCurrentMusicIndexLiveData().observe(getViewLifecycleOwner(),
-                this::loadMusicCoverByIndex);
+        viewModel.getPlayListLiveData().observe(getViewLifecycleOwner(), playList -> {
+            loadMusicCoverByIndex(playList.getCurrentIndex());
+        });
 
         // 观察播放状态变化，控制动画
         viewModel.getIsPlayingLiveData().observe(getViewLifecycleOwner(), isPlaying -> {

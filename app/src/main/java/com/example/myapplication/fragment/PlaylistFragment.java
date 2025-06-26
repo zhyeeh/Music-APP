@@ -1,6 +1,5 @@
 package com.example.myapplication.fragment;
 
-import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -9,20 +8,16 @@ import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import androidx.annotation.NonNull;
-import androidx.lifecycle.Observer;
-import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.myapplication.R;
 import com.example.myapplication.adapter.PlaylistAdapter;
-import com.example.myapplication.models.MusicInfo;
 import com.example.myapplication.models.PlayList;
 import com.example.myapplication.viewmodel.MusicPlayViewModel;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
-public class PlaylistBottomSheetFragment extends BottomSheetDialogFragment {
+public class PlaylistFragment extends BottomSheetDialogFragment {
     private static final String TAG = "PlaylistBottomSheetFragment";
     private RecyclerView recyclerView;
     private PlaylistAdapter adapter;
@@ -31,7 +26,7 @@ public class PlaylistBottomSheetFragment extends BottomSheetDialogFragment {
     private TextView titleView; // 新增标题视图引用
     private ImageView playModeImageView; // 用于切换播放模式的图标
 
-    public PlaylistBottomSheetFragment() {
+    public PlaylistFragment() {
         // Required empty public constructor
     }
 
@@ -39,7 +34,7 @@ public class PlaylistBottomSheetFragment extends BottomSheetDialogFragment {
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.fragment_playlist_bottom_sheet, container, false);
+        View view = inflater.inflate(R.layout.fragment_playlist, container, false);
 
         recyclerView = view.findViewById(R.id.recycler_view_playlist);
         emptyView = view.findViewById(R.id.empty_view);
@@ -80,23 +75,26 @@ public class PlaylistBottomSheetFragment extends BottomSheetDialogFragment {
             updateAdapter();
             updateEmptyViewVisibility();
             updateTitleWithCount(); // 更新标题计数
+            if (playList.size() == 0) {
+                dismiss();
+            }
         });
 
         // 观察当前播放位置变化，高亮显示当前播放歌曲
-        musicPlayViewModel.getCurrentMusicIndexLiveData().observe(getViewLifecycleOwner(), index -> {
+        musicPlayViewModel.getPlayListLiveData().observe(getViewLifecycleOwner(), index -> {
             updateAdapter();
         });
         // 观察循环模式变化
         musicPlayViewModel.getLoopModeLiveData().observe(this, loopMode -> {
             switch (loopMode) {
                 case MusicPlayViewModel.REPEAT_ALL:
-                    playModeImageView.setImageResource(R.drawable.ic_constant);  // 顺序播放图标
+                    playModeImageView.setImageResource(R.drawable.ic_constant_name);  // 顺序播放图标
                     break;
                 case MusicPlayViewModel.REPEAT_ONE:
-                    playModeImageView.setImageResource(R.drawable.ic_single);     // 全部循环图标
+                    playModeImageView.setImageResource(R.drawable.ic_single_name);     // 全部循环图标
                     break;
                 case MusicPlayViewModel.SHUFFLE:
-                    playModeImageView.setImageResource(R.drawable.ic_random);     // 单曲循环图标
+                    playModeImageView.setImageResource(R.drawable.ic_random_name);     // 单曲循环图标
                     break;
             }
         });

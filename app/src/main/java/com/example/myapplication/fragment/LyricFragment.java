@@ -69,11 +69,11 @@ public class LyricFragment extends Fragment {
 
     private void setupObservers() {
         // 观察当前音乐索引变化
-        musicPlayViewModel.getCurrentMusicIndexLiveData().observe(getViewLifecycleOwner(), index -> {
-            if (index != null) {
+        musicPlayViewModel.getPlayListLiveData().observe(getViewLifecycleOwner(), playList -> {
+            if (playList != null) {
                 List<MusicInfo> musicList = musicPlayViewModel.getPlayListLiveData().getValue().getMusicList();
-                if (musicList != null && !musicList.isEmpty() && index < musicList.size()) {
-                    MusicInfo musicInfo = musicList.get(index);
+                if (musicList != null && !musicList.isEmpty() && playList.getCurrentIndex() < musicList.size()) {
+                    MusicInfo musicInfo = musicList.get(playList.getCurrentIndex());
                     updateLyrics(musicInfo.getLyricUrl());
                 }
             }

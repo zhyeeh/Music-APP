@@ -31,7 +31,7 @@ public class MusicHomeViewModel extends AndroidViewModel {
     private List<MusicInfo> twoColumnsMusicList = new ArrayList<>();
 
     // 播放列表LiveData（直接关联PlayList单例）
-    private final MutableLiveData<List<MusicInfo>> playListLiveData;
+    private final MutableLiveData<PlayList> playListLiveData;
 
     // 标记是否为最后一页
     private MutableLiveData<Boolean> isLastPageLiveData = new MutableLiveData<>(false);
@@ -47,7 +47,7 @@ public class MusicHomeViewModel extends AndroidViewModel {
         // 初始化 MutableLiveData 对象
         musicHomePageResponseLiveData = new MutableLiveData<>();
         // 直接关联 PlayList 单例的音乐列表
-        playListLiveData = new MutableLiveData<>(PlayList.getInstance().getMusicList());
+        playListLiveData = new MutableLiveData<>(PlayList.getInstance());
     }
 
     // 获取 Banner 音乐列表
@@ -76,7 +76,8 @@ public class MusicHomeViewModel extends AndroidViewModel {
     }
 
     // 获取播放列表的 LiveData
-    public LiveData<List<MusicInfo>> getPlayListLiveData() {
+    public LiveData<PlayList> getPlayListLiveData() {
+
         return playListLiveData;
     }
 
@@ -178,7 +179,7 @@ public class MusicHomeViewModel extends AndroidViewModel {
     // 向播放列表的尾部添加音乐
     public void addMusicToEndOfPlayList(MusicInfo musicInfo) {
         PlayList.getInstance().addMusicToEnd(musicInfo);
-        playListLiveData.setValue(PlayList.getInstance().getMusicList());
+        playListLiveData.setValue(PlayList.getInstance());
     }
 
     // 向播放列表的当前位置插入音乐
@@ -195,7 +196,7 @@ public class MusicHomeViewModel extends AndroidViewModel {
         Log.d(TAG, "Current Index after insertion: " + currentIndex);
 
         // 更新 PlayList 数据
-        playListLiveData.setValue(playList.getMusicList());
+        playListLiveData.setValue(PlayList.getInstance());
     }
 
 }
