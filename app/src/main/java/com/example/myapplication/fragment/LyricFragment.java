@@ -29,6 +29,7 @@ import okhttp3.Call;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
+
 public class LyricFragment extends Fragment {
 
     private RecyclerView rvLyrics;
@@ -38,8 +39,8 @@ public class LyricFragment extends Fragment {
     private Runnable lyricUpdater;
     private int lastHighlightedPosition = -1;
 
-    private List<LrcParser.LrcLine> lrcLines = new ArrayList<>();  // 存储歌词行
-    private MusicPlayViewModel musicPlayViewModel; // 使用 MusicPlayViewModel 来获取播放时间
+    private List<LrcParser.LrcLine> lrcLines = new ArrayList<>();
+    private MusicPlayViewModel musicPlayViewModel;
 
     @Nullable
     @Override
@@ -55,7 +56,6 @@ public class LyricFragment extends Fragment {
         rvLyrics.setLayoutManager(layoutManager);
         lyricAdapter = new LyricAdapter(new ArrayList<>());
         rvLyrics.setAdapter(lyricAdapter);
-        // 添加分割线
         rvLyrics.addItemDecoration(new DividerItemDecoration(requireContext(), DividerItemDecoration.VERTICAL));
     }
 
@@ -68,7 +68,6 @@ public class LyricFragment extends Fragment {
     }
 
     private void setupObservers() {
-        // 观察当前音乐索引变化
         musicPlayViewModel.getPlayListLiveData().observe(getViewLifecycleOwner(), playList -> {
             if (playList != null) {
                 List<MusicInfo> musicList = musicPlayViewModel.getPlayListLiveData().getValue().getMusicList();
@@ -82,9 +81,9 @@ public class LyricFragment extends Fragment {
 
     private void updateLyrics(String lyricUrl) {
         if (lyricUrl != null && !lyricUrl.isEmpty()) {
-            fetchLyricsFromUrl(lyricUrl); // 从网络加载歌词
+            fetchLyricsFromUrl(lyricUrl);
         } else {
-            lyricAdapter.setLyrics(new ArrayList<>()); // 没有歌词时显示空列表
+            lyricAdapter.setLyrics(new ArrayList<>());
         }
     }
 
@@ -98,22 +97,22 @@ public class LyricFragment extends Fragment {
                 if (response.isSuccessful()) {
                     String lyrics = response.body().string();
                     LrcParser.LrcParseResult result = LrcParser.parseLrc(lyrics);
-                    lrcLines = result.getLines();  // 获取歌词行列表
+                    lrcLines = result.getLines();
                     getActivity().runOnUiThread(() -> displayLyrics());
                 }
             }
 
             @Override
             public void onFailure(Call call, IOException e) {
-                getActivity().runOnUiThread(() -> lyricAdapter.setLyrics(new ArrayList<>())); // 网络请求失败时清空歌词
+                getActivity().runOnUiThread(() -> lyricAdapter.setLyrics(new ArrayList<>()));
             }
         });
     }
 
     private void displayLyrics() {
         if (!lrcLines.isEmpty()) {
-            lyricAdapter.setLyrics(lrcLines); // 设置歌词数据
-            handler.post(lyricUpdater); // 开始更新歌词
+            lyricAdapter.setLyrics(lrcLines);
+            handler.post(lyricUpdater);
         }
     }
 
@@ -122,7 +121,7 @@ public class LyricFragment extends Fragment {
             @Override
             public void run() {
                 updateCurrentLyricLine();
-                handler.postDelayed(this, 100); // 每100ms更新一次歌词，增加精度
+                handler.postDelayed(this, 100);
             }
         };
     }
@@ -134,8 +133,8 @@ public class LyricFragment extends Fragment {
         int currentPosition = findCurrentLyricPosition(currentTime);
 
         if (currentPosition != lastHighlightedPosition) {
-            lyricAdapter.setCurrentPosition(currentPosition); // 更新当前歌词行
-            scrollToCurrentLyric(currentPosition); // 滚动到当前歌词行并居中
+            lyricAdapter.setCurrentPosition(currentPosition);
+            scrollToCenter(currentPosition);
             lastHighlightedPosition = currentPosition;
         }
     }
@@ -149,18 +148,49 @@ public class LyricFragment extends Fragment {
         return lrcLines.size() - 1;
     }
 
-    private void scrollToCurrentLyric(int position) {
-        // 获取 RecyclerView 高度和单行歌词的高度，计算滚动位置
-        int recyclerViewHeight = rvLyrics.getHeight();
-        int itemHeight = recyclerViewHeight / 8; // 估算行高
-        int scrollPosition = position * itemHeight - recyclerViewHeight / 2 + itemHeight / 2;
-        rvLyrics.smoothScrollToPosition(position); // 滚动到当前歌词行
+    private void scrollToCenter(int position) {
+        if (layoutManager == null) return;
+
+        // 计算需要滚动的距离
+        final int targetPosition = position;
+        rvLyrics.post(() -> {
+            int recyclerViewHeight = rvLyrics.getHeight();
+
+            // 获取当前位置的视图
+            View view = layoutManager.findViewByPosition(targetPosition);
+            if (view == null) {
+                // 如果视图不可见，先滚动到该位置
+                layoutManager.scrollToPositionWithOffset(targetPosition, 0);
+                rvLyrics.post(() -> {
+                    // 再次尝试获取视图并居中
+                    View targetView = layoutManager.findViewByPosition(targetPosition);
+                    if (targetView != null) {
+                        centerViewInRecyclerView(targetView, recyclerViewHeight);
+                    }
+                });
+                return;
+            }
+
+            // 居中显示当前歌词
+            centerViewInRecyclerView(view, recyclerViewHeight);
+        });
+    }
+
+    private void centerViewInRecyclerView(View view, int recyclerViewHeight) {
+        // 获取视图在RecyclerView中的位置
+        int top = view.getTop();
+        int viewHeight = view.getHeight();
+
+        // 计算需要滚动的距离使视图居中
+        int offset = top - (recyclerViewHeight - viewHeight) / 2;
+
+        // 平滑滚动到计算的位置
+        rvLyrics.smoothScrollBy(0, offset);
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        // 移除回调，防止内存泄漏
         handler.removeCallbacks(lyricUpdater);
     }
 }
