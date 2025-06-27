@@ -40,7 +40,7 @@ public class PlaylistAdapter extends RecyclerView.Adapter<PlaylistAdapter.ViewHo
         MusicInfo musicInfo = musicList.get(position);
 
         // 设置歌曲信息和序号
-        holder.musicTitle.setText(String.format("%d. %s", position + 1, musicInfo.getMusicName()));
+        holder.musicTitle.setText(String.format(" %s",  musicInfo.getMusicName()));
         holder.musicAuthor.setText(musicInfo.getAuthor());
 
         // 高亮显示当前播放的歌曲
@@ -120,13 +120,13 @@ public class PlaylistAdapter extends RecyclerView.Adapter<PlaylistAdapter.ViewHo
     public static class ViewHolder extends RecyclerView.ViewHolder {
         TextView musicTitle;
         TextView musicAuthor;
-        Button deleteButton;
+        TextView deleteButton;
 
         public ViewHolder(View itemView) {
             super(itemView);
-            musicTitle = itemView.findViewById(R.id.music_title);
-            musicAuthor = itemView.findViewById(R.id.music_author);
-            deleteButton = itemView.findViewById(R.id.btn_delete);
+            musicTitle = itemView.findViewById(R.id.tv_music_title);
+            musicAuthor = itemView.findViewById(R.id.tv_music_author);
+            deleteButton = itemView.findViewById(R.id.tv_delete);
         }
     }
 }

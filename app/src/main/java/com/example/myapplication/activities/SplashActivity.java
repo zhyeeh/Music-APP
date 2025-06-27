@@ -43,7 +43,7 @@ public class SplashActivity extends AppCompatActivity {
 
         // 检查是否已同意隐私协议
         if (prefManager.hasAgreedPrivacy()) {
-            new Handler(Looper.getMainLooper()).postDelayed(this::goToMainActivity, 100);
+            new Handler(Looper.getMainLooper()).postDelayed(this::goToMainActivity, 1000);
             // 已同意，直接跳转到首页
 
         } else {
